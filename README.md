@@ -37,9 +37,19 @@ In a bash shell, run `scripts/fetch.sh <group> https://overpass-api.de/api/inter
 - [PLAN.md](PLAN.md): feasibility, costs and MVP plan
 - [TESTING.md](TESTING.md): how to run a user test
 
-## Before hosting it publicly
+## Put it online
 
-The app uses free public servers for address search, routing and map tiles. They are for light use only and need replacing first.
+`render.yaml` sets up a free [Render](https://render.com) web service:
+
+1. Sign in to Render and choose **New > Blueprint**.
+2. Connect this repository.
+3. Paste your Ola key when asked for `OLA_MAPS_API_KEY`, or leave it blank to run without Ola.
+
+The free service sleeps after 15 minutes without visitors, and the next visit takes about a minute to wake it.
+
+Built-in limits, changed with environment variables: 60 API calls a minute per visitor (`RATE_PER_MIN`), and 3,000 Ola travel-time pairs and 3,000 Ola place searches a day for everyone together (`OLA_PER_DAY`). The counters restart when the server does, so check usage in the Ola console too.
+
+**Small audiences only.** Address search, routing and map tiles use free public servers meant for light, non-commercial use. Replace them before promoting the site or charging for it.
 
 ## Data
 

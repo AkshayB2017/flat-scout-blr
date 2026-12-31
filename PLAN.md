@@ -107,7 +107,7 @@ The weights are my starting guesses. User feedback should replace them.
 | **3. Launch small** | Hosted site, shareable comparison link, consented feedback storage, monthly data refresh | People return with a second set of flats |
 | **4. Decide what is next** | Rent and listings, safety, water supply, flooding, noise, or a second city | Stage 1 and 3 feedback picks it |
 
-**Before hosting:** replace the public OSM search, routing and map-tile servers with paid or self-hosted ones. They are for light use only.
+**Before promoting it widely:** replace the public OSM search, routing and map-tile servers with paid or self-hosted ones. They are for light, non-commercial use, which covers a small trial only.
 
 **Leave out of the MVP:** listings scraping, accounts, payments, a mobile app and other cities.
 

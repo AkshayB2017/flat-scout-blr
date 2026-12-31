@@ -1,10 +1,25 @@
-// Zero-dependency local server: static files plus small cached proxies for geocoding and routing.
-const http=require('http'),fs=require('fs'),path=require('path');
-const PORT=process.env.PORT||5178,PUB=path.join(__dirname,'public'),UA='flat-scout-prototype/0.1';
+// Zero-dependency server: static files plus small cached proxies for geocoding and routing.
+// Runs on this computer only, unless HOST is set (hosting sets it to 0.0.0.0).
+const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib');
+const PORT=process.env.PORT||5178,HOST=process.env.HOST||'127.0.0.1',PUB=path.join(__dirname,'public'),UA='flat-scout-prototype/0.1';
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.css':'text/css'};
+const HEAD={'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY',
+ 'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://unpkg.com https://tile.openstreetmap.org; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"};
+// Limits. Per visitor: API calls a minute. Per day, everyone together: Ola travel-time pairs and place searches,
+// set so a full month stays under Ola's 100,000 free calls for each. Counters restart when the server restarts.
+const PER_MIN=+process.env.RATE_PER_MIN||60,OLA_DAY=+process.env.OLA_PER_DAY||3000;
+const fail=(code,msg)=>Object.assign(Error(msg),{code,shown:msg});
+let hits=new Map(),minute=0,day='',used={};
+function visitor(q){const m=Math.floor(Date.now()/60000);if(m!==minute){minute=m;hits=new Map()}
+ const ip=(process.env.TRUST_PROXY&&String(q.headers['x-forwarded-for']||'').split(',')[0].trim())||q.socket.remoteAddress,n=(hits.get(ip)||0)+1;hits.set(ip,n);
+ if(n>PER_MIN)throw fail(429,'Too many requests. Wait a minute and try again.')}
+function spend(kind,n){const d=new Date().toISOString().slice(0,10);if(d!==day){day=d;used={}}
+ if((used[kind]||0)+n>OLA_DAY)throw fail(429,"Today's Ola Maps limit is used up. The app's own estimates still work.");used[kind]=(used[kind]||0)+n}
+const files=new Map(); // static files, compressed once
+function file(f){const t=fs.statSync(f).mtimeMs,c=files.get(f);if(c&&c.t===t)return c;const raw=fs.readFileSync(f),x={t,raw,gz:zlib.gzipSync(raw)};files.set(f,x);return x}
 const cache=new Map();let last=0;
 async function get(url){if(cache.has(url))return cache.get(url);
- const slot=Math.max(Date.now(),last+1100);last=slot;await new Promise(r=>setTimeout(r,slot-Date.now())); // public servers ask for at most 1 request a second
+ const slot=Math.max(Date.now(),last+1100);if(slot-Date.now()>8000)throw fail(503,'The map service is busy. Try again in a moment.');last=slot;await new Promise(r=>setTimeout(r,slot-Date.now())); // public servers ask for at most 1 request a second
  const r=await fetch(url,{headers:{'User-Agent':UA},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('upstream '+r.status);
  const j=await r.json();if(cache.size>500)cache.clear();cache.set(url,j);return j}
 // Ola Maps is optional. The key stays on this server: it is read from .env, never sent to the page or logged.
@@ -18,8 +33,12 @@ const OLA_TYPES={bus:'bus_station',food:'restaurant',cafe:'cafe',grocery:'superm
 const OLA_POPULAR=['food','cafe','nightlife','shopping','gym','health','school']; // nearest-first is full of mislabelled entries for these
 const num=v=>{const n=typeof v==='object'&&v?v.value:v;return n==null||n===''||!Number.isFinite(+n)?null:+n};
 const inBlr=(a,b)=>a>12.7&&a<13.3&&b>77.3&&b<77.95;
-http.createServer(async(q,s)=>{const u=new URL(q.url,'http://x');const send=(c,o)=>{s.writeHead(c,{'Content-Type':'application/json'});s.end(JSON.stringify(o))};
+http.createServer(async(q,s)=>{const send=(c,o)=>{s.writeHead(c,{...HEAD,'Content-Type':'application/json','Cache-Control':'no-store'});s.end(JSON.stringify(o))};
  try{
+  let u,p;try{u=new URL('http://x'+q.url);p=decodeURIComponent(u.pathname)}catch{return send(400,{error:'Bad address'})}
+  if(q.method!=='GET'&&q.method!=='HEAD')return send(405,{error:'Not allowed'});
+  if(p==='/healthz')return send(200,{ok:true});
+  if(p.startsWith('/api/'))visitor(q);
   if(u.pathname==='/api/geocode'){const t=(u.searchParams.get('q')||'').trim().slice(0,150);if(t.length<3)return send(400,{error:'Type at least 3 characters'});
    const j=await get('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=in&bounded=1&viewbox=77.40,13.20,77.85,12.78&q='+encodeURIComponent(t));
    return send(200,j.map(x=>({lat:+x.lat,lon:+x.lon,name:x.name||x.display_name.split(',')[0],detail:x.display_name.split(',').slice(1,4).join(',').trim()})))}
@@ -31,16 +50,16 @@ http.createServer(async(q,s)=>{const u=new URL(q.url,'http://x');const send=(c,o
   if(u.pathname.startsWith('/api/ola/')&&!olaKey())return send(404,{error:'No Ola key is set.'});
   if(u.pathname==='/api/ola/trips'){const pts=(u.searchParams.get('pts')||'').split(';').map(p=>p.split(',').map(Number)),n=+u.searchParams.get('from');
    if(pts.length<2||pts.length>12||!(n>0&&n<pts.length)||!pts.every(p=>p.length===2&&inBlr(p[0],p[1])))return send(400,{error:'Bad points'});
-   const s=l=>l.map(p=>p.join(',')).join('|'),j=await ola('/routing/v1/distanceMatrix',{origins:s(pts.slice(0,n)),destinations:s(pts.slice(n))});
+   spend('trips',n*(pts.length-n));const s=l=>l.map(p=>p.join(',')).join('|'),j=await ola('/routing/v1/distanceMatrix',{origins:s(pts.slice(0,n)),destinations:s(pts.slice(n))});
    if(!Array.isArray(j.rows)||j.rows.length!==n)return send(502,{error:'Ola Maps sent an answer this app does not recognise.'});
    return send(200,j.rows.map(r=>pts.slice(n).map((_,i)=>{const e=r.elements?.[i],d=num(e?.duration);return d>0&&(!e.status||/^ok$/i.test(e.status))?Math.round(d/60):null})))}
   if(u.pathname==='/api/ola/nearby'){const a=+u.searchParams.get('lat'),b=+u.searchParams.get('lon'),c=u.searchParams.get('cat'),t=Object.hasOwn(OLA_TYPES,c||'')&&OLA_TYPES[c];
    if(!t||!inBlr(a,b))return send(400,{error:'Bad request'});
-   const j=await ola('/places/v1/nearbysearch',{layers:'venue',types:t,location:a+','+b,radius:1500,limit:12,rankBy:OLA_POPULAR.includes(c)?'popular':'distance'}),l=j.predictions||j.results;
+   spend('places',1);const j=await ola('/places/v1/nearbysearch',{layers:'venue',types:t,location:a+','+b,radius:1500,limit:12,rankBy:OLA_POPULAR.includes(c)?'popular':'distance'}),l=j.predictions||j.results;
    if(!Array.isArray(l))return send(502,{error:'Ola Maps sent an answer this app does not recognise.'});
    return send(200,l.map(x=>({name:x.structured_formatting?.main_text||x.name||x.description||'',m:num(x.distance_meters)})).filter((x,i,a)=>x.name&&a.findIndex(y=>y.name.toLowerCase()===x.name.toLowerCase())===i).slice(0,5))}
-  const f=path.join(PUB,u.pathname==='/'?'index.html':path.normalize(decodeURIComponent(u.pathname)));
-  if(!f.startsWith(PUB+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return send(404,{error:'Not found'});
-  s.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)
- }catch(e){send(502,{error:e.ola||'The map service did not answer. Try again in a moment.'})}
-}).listen(PORT,'127.0.0.1',()=>console.log('Flat scout on http://localhost:'+PORT));
+  const f=path.join(PUB,p==='/'?'index.html':path.normalize(p));
+  if(p.includes('\0')||!f.startsWith(PUB+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return send(404,{error:'Not found'});
+  const x=file(f),gz=/\bgzip\b/.test(q.headers['accept-encoding']||'');s.writeHead(200,{...HEAD,'Content-Type':TYPES[path.extname(f)]||'application/octet-stream','Cache-Control':'no-cache',Vary:'Accept-Encoding',...(gz?{'Content-Encoding':'gzip'}:{})});s.end(q.method==='HEAD'?undefined:gz?x.gz:x.raw)
+ }catch(e){if(s.headersSent)return s.destroy();send(e.code>=400?e.code:502,{error:e.shown||e.ola||'The map service did not answer. Try again in a moment.'})}
+}).listen(PORT,HOST,()=>console.log('Flat scout on http://localhost:'+PORT));

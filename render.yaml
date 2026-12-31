@@ -1,0 +1,20 @@
+# Render Blueprint: one free web service. The Ola key is typed into Render's own form, never stored here.
+services:
+  - type: web
+    name: flat-scout-blr
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: node --test test/scoring.test.js
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: OLA_MAPS_API_KEY
+        sync: false
