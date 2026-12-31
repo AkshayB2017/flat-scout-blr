@@ -1,0 +1,18 @@
+const test=require('node:test'),assert=require('node:assert');
+const S=require('../public/scoring.js'),data=require('../data/blr.json');
+const P={Indiranagar:{lat:12.9784,lon:77.6408},Hebbal:{lat:13.0358,lon:77.597},HSR:{lat:12.9116,lon:77.6389}};
+const prefs=(weights,places=[])=>({walk:15,weights,places,mode:'car'});
+test('distance matches a known span',()=>{const d=S.km(12.9784,77.6408,12.9116,77.6389);assert.ok(d>7.3&&d<7.6,d)});
+test('scores stay within 0-100 for every category and place',()=>{for(const p of Object.values(P))for(const k in S.CATS){const s=S.scoreFlat(data,p,prefs({[k]:2})).score;assert.ok(s>=0&&s<=100)}});
+test('Indiranagar beats Hebbal on eating out',()=>assert.ok(S.scoreFlat(data,P.Indiranagar,prefs({food:2})).score>S.scoreFlat(data,P.Hebbal,prefs({food:2})).score+20));
+test('missing must-have is flagged',()=>{assert.equal(S.scoreFlat(data,P.Hebbal,prefs({metro:3})).fails.length,1);assert.equal(S.scoreFlat(data,P.Indiranagar,prefs({metro:3})).fails.length,0)});
+test('work over the limit is flagged, friends are not',()=>{const w={label:'W',lat:13.05,lon:77.62,max:30};assert.equal(S.scoreFlat(data,P.HSR,prefs({},[{...w,kind:'work'}]),[20]).fails.length,1);assert.equal(S.scoreFlat(data,P.HSR,prefs({},[{...w,kind:'friend'}]),[20]).fails.length,0)});
+test('longer trips never score higher',()=>{let last=101;for(let m=5;m<120;m+=5){const s=S.tripScore(m,45);assert.ok(s<=last);last=s}});
+test('thin map data is flagged for Hebbal only',()=>{assert.ok(S.scoreFlat(data,P.Hebbal,prefs({food:1})).thin);assert.ok(!S.scoreFlat(data,P.Indiranagar,prefs({food:1})).thin)});
+test('no preferences gives no score rather than a fake one',()=>assert.equal(S.scoreFlat(data,P.HSR,prefs({})).score,null));
+test('a commute just over the limit is borderline, not rejected',()=>{const w={label:'W',lat:12.93,lon:77.678,max:45,kind:'work'};const r=S.scoreFlat(data,P.Indiranagar,prefs({},[w]),[12.2]);assert.equal(r.trips[0].min,46);assert.equal(r.fails.length,0);assert.ok(r.trips[0].border)});
+test('only missing travel times are requested',()=>{const have=new Set(['a1','b1']),h=(f,p)=>have.has(f+p);
+ assert.deepEqual(S.missing(['a','b'],['1'],h),{flats:[],places:[]});
+ assert.deepEqual(S.missing(['a','b','c'],['1'],h),{flats:['c'],places:['1']});
+ assert.deepEqual(S.missing(['a','b'],['1','2'],h),{flats:['a','b'],places:['2']});
+ assert.deepEqual(S.missing(['a'],[],h),{flats:[],places:[]})});

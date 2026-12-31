@@ -1,0 +1,1 @@
+{"name":"flat-scout-blr","version":"0.1.0","private":true,"engines":{"node":">=20"},"scripts":{"start":"node server.js","test":"node --test test/scoring.test.js test/ola.test.js","feedback":"node scripts/summarise.js","data":"node scripts/build-data.js"}}
