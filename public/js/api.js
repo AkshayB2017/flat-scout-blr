@@ -5,7 +5,9 @@ const OLA_SILENT = 'Ola Maps did not answer.';
 const routePoints = (flats, places) => `from=${flats.length}&pts=` + [...flats, ...places].map(id).join(';');
 const at = f => `lat=${f.lat.toFixed(5)}&lon=${f.lon.toFixed(5)}`;
 
-export const placesData = () => fetch('blr.json').then(r => r.json());
+export const placesData = () => fetch('places.json').then(r => r.json());
+export const placeNames = () => fetch('names.json').then(r => r.json());
+export const storedRoads = area => fetch(`roads/${area}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
 export const olaStatus = () => fetch('/api/ola/status').then(r => r.json()).catch(() => ({}));
 
 // Throws an error with a message to show if the search fails.

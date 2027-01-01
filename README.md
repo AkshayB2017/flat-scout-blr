@@ -1,4 +1,4 @@
-# Flat scout Bengaluru
+# NeighbourhoodAnalyzer
 
 Compare flats by what they are really near: metro, buses, food, groceries, parks, hospitals, work and friends. Say how you live, add up to 4 flats, and see a score for each with the reasons behind it.
 
@@ -48,6 +48,7 @@ Front end, in `public/`. Refresh the page to see an edit.
 | Ola times and places in the details | `js/ola.js` |
 | Test sessions and the feedback file | `js/testing.js` |
 | Calls to the server | `js/api.js` |
+| Stored road distances, and unpacking the place files | `js/roads.js`, `js/places.js` |
 | What happens on each change, and in what order | `js/main.js` |
 | Saved choices | `js/state.js` |
 
@@ -64,8 +65,10 @@ To swap a provider, change its file in `services/` and keep what it returns the 
 
 Everything else:
 
-- `data/blr.json`: Bengaluru places, areas and work sites, copied to `public/`
-- `data/roads.json`: road distances between suburbs and work sites, used before asking the road server
+- `data/blr.json`: Bengaluru places, areas and work sites. The page loads smaller copies, `public/places.json` and `public/names.json`
+- `public/roads/`: road distances from each listed area to every listed area and work site, used before asking the road server
+- `data/roads.json`: the part of those distances that came from the OSRM route server
+- `scripts/`: rebuild the data, in this order: `fetch.sh`, `build-data.js`, `build-roads.js`
 - `test/`: checks
 - [PLAN.md](PLAN.md): feasibility, costs and MVP plan
 - [TESTING.md](TESTING.md): how to run a user test
@@ -84,6 +87,10 @@ Built-in limits, changed with environment variables: 60 API calls a minute per v
 
 **Small audiences only.** Address search, routing and map tiles use free public servers meant for light, non-commercial use. Replace them before promoting the site or charging for it.
 
+## Licence
+
+The code is free to copy, change and reuse under the [MIT licence](LICENSE). The place and road data is not covered by it: see below.
+
 ## Data
 
-Places data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
+Places and road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). If you share a changed copy of the data, credit them and keep the same licence.

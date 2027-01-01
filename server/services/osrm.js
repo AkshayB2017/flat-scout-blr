@@ -1,28 +1,16 @@
-// Road distances. Common trips come from data/roads.json; only the rest are asked of the public OSRM routing server.
-const fs = require('fs');
-const { OSRM_URL, ROADS_FILE } = require('../config');
+// Road distances from the public OSRM routing server. The page already holds the common trips (public/roads/) and asks only for the rest.
+const { OSRM_URL } = require('../config');
 const { missing } = require('../../public/scoring');
 const publicGet = require('./publicGet');
 
 const key = ([lat, lon]) => lat.toFixed(5) + ',' + lon.toFixed(5);
-
-// Distances stored with the app, from suburbs to suburbs and work sites. Without the file, everything is asked for.
-const stored = { metres: [] }, rows = new Map(), columns = new Map();
-try {
-  Object.assign(stored, JSON.parse(fs.readFileSync(ROADS_FILE, 'utf8')));
-  stored.from.forEach((k, i) => rows.set(k, i));
-  stored.to.forEach((k, i) => columns.set(k, i));
-} catch (e) { console.warn('Stored road distances not loaded: ' + e.message); }
 
 // Distances asked for since the server started, one pair at a time, so adding a flat asks only about that flat.
 const asked = new Map();
 const MAX_ASKED = 20000;
 
 // km, null where there is no route, or undefined if not known yet.
-function known(a, b) {
-  const metres = stored.metres[rows.get(key(a))]?.[columns.get(key(b))];
-  return metres == null ? asked.get(key(a) + '>' + key(b)) : metres / 1000;
-}
+const known = (a, b) => asked.get(key(a) + '>' + key(b));
 
 async function ask(from, to) {
   const points = [...from, ...to], coords = points.map(([lat, lon]) => lon + ',' + lat).join(';'), index = [...points.keys()];

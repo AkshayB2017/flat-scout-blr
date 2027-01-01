@@ -1,7 +1,9 @@
 // Starts the page, and rescores the flats whenever something changes.
 import { $, esc } from './helpers.js';
 import { st, app, save, setUpdate } from './state.js';
-import { placesData, olaStatus, roadDistances } from './api.js';
+import { placesData, olaStatus } from './api.js';
+import { unpack } from './places.js';
+import { roadKm } from './roads.js';
 import { drawForm, connectForm, connectSearch, addFlat } from './form.js';
 import { startMap, drawMap } from './map.js';
 import { showMessage, drawAnswer, drawBar, points, connectResults } from './results.js';
@@ -27,7 +29,7 @@ async function update() {
   let roads = null;
   if (st.places.length) {
     $('verdict').textContent = 'Checking travel distances';
-    roads = await roadDistances(st.flats, st.places);
+    roads = await roadKm(app.data, st.flats, st.places);
   }
   const olaPlaces = await Promise.all(st.flats.map(placesForScore));
   if (run !== app.run) return; // something changed while we waited, so a newer update is running
@@ -47,7 +49,7 @@ async function update() {
 
 function drawFooter() {
   const ola = text => app.olaOn ? text : '';
-  $('foot').innerHTML = `Places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, snapshot ${esc(app.data.asOf)}. Walks and peak travel times are estimates, not live data. Your answers stay in this browser, but address searches go to OpenStreetMap${ola(' (or Ola Maps if that fails)')}, and flat, work and friend coordinates go to the public OSRM routing service${ola(' and Ola Maps')}.`;
+  $('foot').innerHTML = `Places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, snapshot ${esc(app.data.asOf)}. Walks and peak travel times are estimates, not live data. Your answers stay in this browser, but address searches go to OpenStreetMap${ola(' (or Ola Maps if that fails)')}, and exact addresses go to the public OSRM routing service for distances.${ola(' Flat, work and friend locations go to Ola Maps for live times.')}`;
 }
 
 setUpdate(update);
@@ -61,7 +63,7 @@ drawForm();
 startMap(addFlat, openCard);
 
 Promise.all([placesData(), olaStatus()]).then(([data, status]) => {
-  app.data = data;
+  app.data = unpack(data);
   app.olaOn = !!status.on;
   drawFooter();
   connectSearch();

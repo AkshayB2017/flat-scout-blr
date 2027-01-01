@@ -15,9 +15,8 @@ function olaKey() {
 module.exports = {
   PORT: process.env.PORT || 5178,
   HOST: process.env.HOST || '127.0.0.1', // this computer only, unless hosting sets 0.0.0.0
-  ROADS_FILE: path.join(ROOT, 'data/roads.json'), // made by scripts/build-roads.js
   PUBLIC_DIR: path.join(ROOT, 'public'),
-  USER_AGENT: 'flat-scout-prototype/0.1',
+  USER_AGENT: 'NeighbourhoodAnalyzer/1.0',
 
   // Limits. Per visitor: API calls a minute. Per day, everyone together: Ola travel-time pairs, place searches
   // and address searches, set so a full month stays under Ola's 100,000 free calls for each.

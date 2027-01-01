@@ -4,12 +4,29 @@ import { st, app, save } from './state.js';
 import { id } from './location.js';
 import { dot } from './flats.js';
 import { icon } from './icons.js';
+import { placeNames } from './api.js';
+import { addNames } from './places.js';
 import { STRONG, WEAK, count, overLimit, placeName } from './compare.js';
 
 const open = new Set(); // flats whose details are open, so a redraw keeps them open
 
 export function drawCards(results, points) {
   $('cards').innerHTML = results.map(r => card(r, points(r, results))).join('');
+  if ($('cards').querySelector('.c[open]')) fillNames();
+}
+
+// Place names are a separate file, loaded the first time someone opens a flat.
+let loading;
+async function fillNames() {
+  if (app.data.named) return;
+  let failed = false;
+  try { await (loading ||= placeNames().then(names => addNames(app.data, names))); } catch { failed = true; loading = null; } // the next flat opened tries again
+  for (const el of $('cards').querySelectorAll('[data-list]')) {
+    const [i, k] = el.dataset.list.split(','), r = app.results?.find(x => x.i === +i), p = r?.parts.find(x => x.key === k);
+    if (!p || p.ola) continue;
+    if (!failed) p.top = window.Scoring.topPlaces(app.data, k, r.f);
+    el.innerHTML = listText(p);
+  }
 }
 
 // Opens one flat's details and scrolls to them.
@@ -26,7 +43,7 @@ function card(r, points) {
   return `<details class="c" data-card="${r.i}" data-id="${id(r.f)}" ${open.has(id(r.f)) ? 'open' : ''}>
     <summary>${dot(r.i)}<h3>${esc(r.f.name)}</h3><span class="score" title="Score out of 100">${r.score}</span></summary>
     ${points}
-    <div class="items">${r.trips.map(t => trip(r, t)).join('')}${needs.filter(p => p.score < STRONG).map(need).join('')}${needs.filter(p => p.score >= STRONG).map(need).join('')}</div>
+    <div class="items">${r.trips.map(t => trip(r, t)).join('')}${needs.filter(p => p.score < STRONG).map(p => need(p, r.i)).join('')}${needs.filter(p => p.score >= STRONG).map(p => need(p, r.i)).join('')}</div>
     ${app.olaOn ? `<div class="olap"><button class="b2" data-ola="${r.i}">Show nearby places from Ola Maps</button></div>` : ''}
     ${opinion(r.f)}
   </details>`;
@@ -44,13 +61,15 @@ function trip(r, t) {
     <div class="links">${directions(r.f, t, 'driving', 'Live traffic')}${t.metro ? directions(r.f, t, 'transit', 'Transit route') : ''}</div></div>`;
 }
 
+const walk = x => Math.max(1, Math.round(x.min)) + ' min walk';
+const listText = p => (p.top.length ? p.top.map(x => `${esc(x.name)}, ${walk(x)}`).join('<br>')
+  : p.nearest ? `Nearest is about ${walk(p.nearest)}` : 'None mapped nearby') + (p.ola ? `<br>From ${OLA_CREDIT}` : '');
+
 // Strong needs start closed, so the ones to think about stand out.
-function need(p) {
-  const walk = x => Math.max(1, Math.round(x.min)) + ' min walk', strong = p.score >= STRONG;
-  const places = p.top.length ? p.top.map(x => `${esc(x.name)}, ${walk(x)}`).join('<br>')
-    : p.nearest ? `Nearest is about ${walk(p.nearest)}` : 'None mapped nearby';
+function need(p, i) {
+  const strong = p.score >= STRONG;
   const title = `<b>${icon(p.key)} ${p.label}${p.must ? ' (must)' : ''}</b>`, total = `${count(p)} in ${Math.round(p.limit)} min`;
-  const list = `<small>${places}${p.ola ? `<br>From ${OLA_CREDIT}` : ''}</small>`;
+  const list = `<small data-list="${i},${p.key}">${listText(p)}</small>`;
   return strong ? `<details class="p"><summary>${title}<span>${total}</span></summary>${list}</details>`
     : `<div class="p"><div class="val">${title}<span class="${p.score < WEAK ? 'bad' : ''}">${total}</span></div>${list}</div>`;
 }
@@ -66,7 +85,9 @@ export function connectCards() {
   // Remembers which flats are open. "toggle" does not bubble, so listen on the way down.
   $('cards').addEventListener('toggle', e => {
     const key = e.target.dataset.id;
-    if (key && e.target.isConnected) open[e.target.open ? 'add' : 'delete'](key);
+    if (!key || !e.target.isConnected) return;
+    open[e.target.open ? 'add' : 'delete'](key);
+    if (e.target.open) fillNames();
   }, true);
   $('cards').onclick = e => {
     const b = e.target.closest('[data-f]');

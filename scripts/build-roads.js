@@ -1,27 +1,28 @@
-// Stores road distances from every suburb to every suburb and work site, so common trips need no outside call.
-// Run after build-data.js. Writes data/roads.json. Makes a few requests to the public OSRM server, spaced out.
-const fs = require('fs'), path = require('path');
-const DATA = path.join(__dirname, '../data/');
-const { areas, offices } = JSON.parse(fs.readFileSync(DATA + 'blr.json'));
-const BLOCK = 50; // the server accepts up to 100 points a request
+// Stores road distances from every area to every area and work site, as one small file per starting area in public/roads/.
+// Run after build-data.js. Needs the road map (fetch.sh roads, fetch.sh service). Takes about ten minutes and 3 GB of memory.
+// data/roads.json holds distances from the OSRM route server for the main suburbs. Where it has a distance, that one is used.
+const fs = require('fs'), path = require('path'), { Worker, isMainThread, workerData, parentPort } = require('worker_threads');
+const at = (...p) => path.join(__dirname, '..', ...p), OUT = at('public/roads'), WORKERS = 2;
+const { version } = JSON.parse(fs.readFileSync(at('public/places.json')));
+const { areas, offices } = JSON.parse(fs.readFileSync(at('data/blr.json')));
+const key = p => p[0].toFixed(5) + ',' + p[1].toFixed(5), ends = [...areas, ...offices];
 
-const inTrialArea = p => p[0] > 12.82 && p[0] < 13.16 && p[1] > 77.45 && p[1] < 77.8;
-const suburbs = areas.filter(a => a[3] === 'suburb' && inTrialArea(a));
-const key = p => p[0].toFixed(5) + ',' + p[1].toFixed(5);
-const from = suburbs, to = [...suburbs, ...offices.filter(inTrialArea)];
-const blocks = list => Array.from({ length: Math.ceil(list.length / BLOCK) }, (_, i) => i * BLOCK);
-
-(async () => {
-  const metres = from.map(() => Array(to.length).fill(null));
-  for (const a of blocks(from)) for (const b of blocks(to)) {
-    const rows = from.slice(a, a + BLOCK), cols = to.slice(b, b + BLOCK), index = [...rows, ...cols].map((_, i) => i);
-    const url = 'https://router.project-osrm.org/table/v1/driving/' + [...rows, ...cols].map(p => p[1] + ',' + p[0]).join(';')
-      + `?sources=${index.slice(0, rows.length).join(';')}&destinations=${index.slice(rows.length).join(';')}&annotations=distance`;
-    const res = await fetch(url, { headers: { 'User-Agent': 'flat-scout-prototype/0.1' }, signal: AbortSignal.timeout(30000) });
-    if (!res.ok) throw Error('OSRM answered ' + res.status);
-    (await res.json()).distances.forEach((row, i) => row.forEach((d, k) => { metres[a + i][b + k] = d == null ? null : Math.round(d); }));
-    await new Promise(r => setTimeout(r, 1500));
+if (isMainThread) {
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.mkdirSync(OUT);
+  let none = 0, left = WORKERS;
+  for (let n = 0; n < WORKERS; n++) new Worker(__filename, { workerData: n, resourceLimits: { maxOldGenerationSizeMb: 4096 } })
+    .on('message', m => { none += m; if (!--left) console.log(areas.length, 'areas to', ends.length, 'places,', none, 'without a route'); })
+    .on('error', e => { console.error(e); process.exit(1); });
+} else {
+  const graph = require('./road-graph').load(), spots = ends.map(graph.snap), known = JSON.parse(fs.readFileSync(at('data/roads.json')));
+  const row = new Map(known.from.map((k, i) => [k, i])), column = new Map(known.to.map((k, i) => [k, i]));
+  let none = 0;
+  for (let i = workerData; i < areas.length; i += WORKERS) {
+    const own = known.metres[row.get(key(areas[i]))];
+    const metres = graph.from(spots[i], spots).map((m, k) => own?.[column.get(key(ends[k]))] ?? m);
+    none += metres.filter(m => m === null).length;
+    fs.writeFileSync(path.join(OUT, key(areas[i]) + '.json'), JSON.stringify({ version, metres }));
   }
-  fs.writeFileSync(DATA + 'roads.json', JSON.stringify({ asOf: new Date().toISOString().slice(0, 10), from: from.map(key), to: to.map(key), metres }));
-  console.log(from.length, 'suburbs to', to.length, 'places,', metres.flat().filter(d => d === null).length, 'without a route');
-})().catch(e => { console.error(e.message); process.exit(1); });
+  parentPort.postMessage(none);
+}

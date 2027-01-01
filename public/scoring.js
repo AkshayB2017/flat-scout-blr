@@ -19,10 +19,13 @@ const km=(a,b,c,d)=>Math.hypot((c-a)*111.2,(d-b)*111.2*Math.cos(a*Math.PI/180));
 const walkMin=k=>k*DETOUR/WALK_KMH*60;
 const clamp=x=>Math.max(0,Math.min(1,x));
 function near(data,from,p,vegOnly){const out=[];for(const c of from)for(const q of data.cats[c]||[]){if(vegOnly&&!q[4])continue;const d=km(p.lat,p.lon,q[0],q[1]);if(d<12)out.push({lat:q[0],lon:q[1],name:q[2],note:q[3],cat:c,km:d,min:walkMin(d)})}return out.sort((a,b)=>a.km-b.km)}
+const named=list=>list.filter(x=>x.name).slice(0,3);
+// The nearest named places for one need. Used to fill the list once names have loaded.
+const topPlaces=(data,key,flat)=>named(near(data,CATS[key].from,flat));
 function scoreCat(key,list,walk){const c=CATS[key],lim=walk*(c.stretch||1),within=list.filter(x=>x.min<=lim).length,n=list[0];
  const prox=n?clamp(1-(n.min-5)/(lim*1.5-5)):0;
  const score=c.target?0.5*prox+0.5*clamp(within/c.target):prox;
- return{score:Math.round(score*100),within,limit:lim,nearest:n||null,top:list.filter(x=>x.name).slice(0,3)}}
+ return{score:Math.round(score*100),within,limit:lim,nearest:n||null,top:named(list)}}
 const tripMin=(roadKm,mode)=>Math.round(roadKm*MODES[mode].perKm+MODES[mode].fixed);
 const tripScore=(min,max)=>Math.round(clamp(1-(min-max*.7)/(max*.9))*100);
 function metroLink(data,a,b){const s=near(data,['metro'],a)[0],e=near(data,['metro'],b)[0];if(!s||!e||s.name===e.name)return null;return s.km<=2&&e.km<=2?{board:s,alight:e}:null}
@@ -47,6 +50,6 @@ function scoreFlat(data,flat,prefs,roads,extra){
  return{score:tot?Math.round(sum/tot):null,parts,trips,fails,mapped:count,thin,ola:parts.some(p=>p.ola)}}
 // Which flats and places still need a travel time. have(flat,place) says whether a recent answer is already held.
 function missing(flats,places,have){const f=flats.filter(a=>places.some(p=>!have(a,p)));return{flats:f,places:places.filter(p=>f.some(a=>!have(a,p)))}}
-root.Scoring={missing,mapped,THIN,OLA_CATS,CATS,MODES,km,walkMin,near,scoreCat,tripMin,tripScore,scoreFlat};
+root.Scoring={topPlaces,missing,mapped,THIN,OLA_CATS,CATS,MODES,km,walkMin,near,scoreCat,tripMin,tripScore,scoreFlat};
 if(typeof module!=='undefined')module.exports=root.Scoring;
 })(typeof window!=='undefined'?window:globalThis);

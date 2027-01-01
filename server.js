@@ -2,4 +2,4 @@
 const http = require('http');
 const { PORT, HOST } = require('./server/config');
 
-http.createServer(require('./server/app')).listen(PORT, HOST, () => console.log('Flat scout on http://localhost:' + PORT));
+http.createServer(require('./server/app')).listen(PORT, HOST, () => console.log('NeighbourhoodAnalyzer on http://localhost:' + PORT));

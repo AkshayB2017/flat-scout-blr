@@ -1,13 +1,16 @@
-// Checks the distances and example stored with the app, and that the road server is asked only for what is missing.
+// Checks the files the page loads, the stored distances, and that the road server is asked only for what is missing.
 const test = require('node:test'), assert = require('node:assert'), http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
-const S = require('../public/scoring.js'), data = require('../data/blr.json'), roads = require('../data/roads.json');
-const key = p => p.lat.toFixed(5) + ',' + p.lon.toFixed(5);
-const area = name => { const a = data.areas.find(x => x[2] === name); return { lat: a[0], lon: a[1] }; };
-const stored = (a, b) => roads.metres[roads.from.indexOf(key(a))][roads.to.indexOf(key(b))] / 1000;
+const S = require('../public/scoring.js'), { pack } = require('../scripts/build-page-data.js');
+const at = (...p) => path.join(__dirname, '..', ...p), read = f => fs.readFileSync(at(f), 'utf8');
+const text = read('data/blr.json'), data = JSON.parse(text), places = JSON.parse(read('public/places.json')), names = JSON.parse(read('public/names.json'));
+const key = p => p.lat.toFixed(5) + ',' + p.lon.toFixed(5), point = a => ({ lat: a[0], lon: a[1] });
+const area = name => point(data.areas.find(x => x[2] === name));
+const ends = [...data.areas, ...data.offices].map(point), row = f => JSON.parse(read(`public/roads/${key(f)}.json`));
 const HSR = area('HSR Layout'), BELLANDUR = area('Bellanduru'), JAYANAGAR = area('Jayanagar'), PIN = { lat: 12.9, lon: 77.6 }, PIN2 = { lat: 12.95, lon: 77.7 };
+const load = source => import('data:text/javascript,' + encodeURIComponent(source));
 
-let asked = [], broken = false, fake, app;
-const get = async (from, to) => { const r = await fetch(`http://127.0.0.1:5198/api/roads?from=${from.length}&pts=` + [...from, ...to].map(key).join(';')); return { status: r.status, body: await r.json() }; };
+let asked = [], broken = false, fake, app, P, R;
+const URL_ = 'http://127.0.0.1:5198', get = async (from, to) => { const r = await fetch(`${URL_}/api/roads?from=${from.length}&pts=` + [...from, ...to].map(key).join(';')); return { status: r.status, body: await r.json() }; };
 test.before(async () => {
   fake = http.createServer((q, s) => {
     asked.push(q.url);
@@ -16,39 +19,75 @@ test.before(async () => {
     s.end(JSON.stringify({ distances: Array.from({ length: n('sources') }, () => Array(n('destinations')).fill(5000)) }));
   }).listen(0, '127.0.0.1');
   await new Promise(r => fake.once('listening', r));
-  app = spawn(process.execPath, [path.join(__dirname, '../server.js')], { env: { ...process.env, PORT: 5198, OSRM_BASE: 'http://127.0.0.1:' + fake.address().port, OLA_MAPS_API_KEY: '' } });
+  app = spawn(process.execPath, [at('server.js')], { env: { ...process.env, PORT: 5198, OSRM_BASE: 'http://127.0.0.1:' + fake.address().port, OLA_MAPS_API_KEY: '' } });
   await new Promise((ok, no) => { app.stdout.once('data', ok); app.once('exit', no); });
+  P = await load(read('public/js/places.js'));
+  // The page's road lookup, with its calls pointed at the test server.
+  globalThis.window = { Scoring: S };
+  globalThis.testKey = key;
+  globalThis.testStored = k => fetch(`${URL_}/roads/${k}.json`).then(r => r.ok ? r.json() : null);
+  globalThis.testAsk = async (f, p) => { const r = await get(f, p); return r.status === 200 ? r.body : null; };
+  R = await load(read('public/js/roads.js').replace(/^import .*location.*$/m, 'const id = testKey;').replace(/^import .*api.*$/m, 'const storedRoads = testStored, roadDistances = testAsk;'));
 });
 test.after(() => { app.kill(); fake.close(); });
 
-test('stored distances are complete and plausible', () => {
-  assert.equal(roads.metres.length, roads.from.length);
-  const points = k => { const [lat, lon] = k.split(',').map(Number); return [lat, lon]; };
-  roads.metres.forEach((row, i) => {
-    assert.equal(row.length, roads.to.length);
-    row.forEach((m, j) => { const straight = S.km(...points(roads.from[i]), ...points(roads.to[j])); assert.ok(m / 1000 > straight * 0.8 - 0.5 && m / 1000 < straight * 4 + 8, roads.from[i] + ' > ' + roads.to[j] + ' ' + m); });
-  });
-  for (const o of data.offices.filter(o => o[0] > 12.82 && o[0] < 13.16 && o[1] > 77.45 && o[1] < 77.8)) assert.ok(roads.to.includes(key({ lat: o[0], lon: o[1] })), o[2]);
+test('the page files are up to date and unpack to the same places', () => {
+  assert.deepEqual(pack(text), { places, names }, 'run scripts/build-page-data.js');
+  const page = P.unpack(places), plain = list => list.map(p => [p[0], p[1], p[2]].join('|')).sort();
+  for (const c in data.cats) assert.deepEqual(plain(page.cats[c].map(p => [p[0], p[1], ''])), plain(data.cats[c].map(p => [p[0], p[1], ''])), c);
+  P.addNames(page, names);
+  for (const c in data.cats) if (!['bank', 'rail'].includes(c)) assert.deepEqual(plain(page.cats[c]), plain(data.cats[c]), c);
+  assert.throws(() => P.addNames(P.unpack(places), { version: 'old', cats: {} }));
+});
+
+test('every area scores the same from the page files, before names load', () => {
+  const page = P.unpack(places), prefs = { walk: 15, mode: 'car', weights: Object.fromEntries(Object.keys(S.CATS).map(k => [k, 2])), places: [{ ...BELLANDUR, label: 'Work', kind: 'work', max: 45 }] };
+  const plain = r => [r.score, r.mapped, r.fails, r.parts.map(p => [p.score, p.within]), r.trips.map(t => t.metro?.board.name)];
+  for (let i = 0; i < data.areas.length; i += 10) { const f = point(data.areas[i]); assert.deepEqual(plain(S.scoreFlat(page, f, prefs)), plain(S.scoreFlat(data, f, prefs)), data.areas[i][2]); }
+});
+
+test('every area has stored distances, complete and plausible', () => {
+  const odd = [];
+  for (const a of data.areas.map(point)) {
+    const r = row(a);
+    assert.equal(r.version, places.version, 'run scripts/build-roads.js');
+    assert.equal(r.metres.length, ends.length);
+    r.metres.forEach((m, j) => { if (m === null) return; const d = S.km(a.lat, a.lon, ends[j].lat, ends[j].lon); if (m / 1000 < d * 0.8 - 0.5 || m / 1000 > d * 4 + 8) odd.push(key(a) + ' > ' + key(ends[j]) + ' ' + m); });
+  }
+  assert.deepEqual(odd.slice(0, 5), []);
 });
 
 test('the example needs no road or Ola place search', async () => {
-  const source = fs.readFileSync(path.join(__dirname, '../public/js/config.js'), 'utf8');
-  const ex = (await import('data:text/javascript,' + encodeURIComponent(source))).example();
-  for (const f of ex.flats) { assert.ok(S.mapped(data, f) >= S.THIN, f.name); for (const p of ex.places) assert.ok(stored(f, p) > 0, f.name + ' ' + p.label); }
+  const ex = (await load(read('public/js/config.js'))).example(), known = new Set(ends.map(key));
+  for (const f of ex.flats) { assert.ok(S.mapped(data, f) >= S.THIN, f.name); assert.ok(fs.existsSync(at(`public/roads/${key(f)}.json`)), f.name); }
+  for (const p of ex.places) assert.ok(known.has(key(p)), p.label);
+  const km = await R.roadKm(places, ex.flats, ex.places);
+  assert.ok(km.flat().every(x => x > 0));
+  assert.equal(asked.length, 0);
 });
 
 test('only unknown distances are asked for, once', async () => {
-  assert.deepEqual((await get([HSR], [BELLANDUR, JAYANAGAR])).body, [[stored(HSR, BELLANDUR), stored(HSR, JAYANAGAR)]]);
+  const stored = (f, p) => row(f).metres[ends.findIndex(e => key(e) === key(p))] / 1000;
+  assert.deepEqual(await R.roadKm(places, [HSR], [BELLANDUR, JAYANAGAR]), [[stored(HSR, BELLANDUR), stored(HSR, JAYANAGAR)]]);
+  assert.equal(stored(HSR, BELLANDUR), 5.719);
   assert.equal(asked.length, 0);
-  assert.deepEqual((await get([HSR, PIN], [BELLANDUR])).body, [[stored(HSR, BELLANDUR)], [5]]);
+  assert.deepEqual(await R.roadKm(places, [HSR, PIN], [BELLANDUR]), [[stored(HSR, BELLANDUR)], [5]]);
   assert.equal(asked.length, 1);
   assert.ok(asked[0].includes('77.6,12.9;') && !asked[0].includes(String(HSR.lon)));
-  await get([PIN, HSR], [BELLANDUR]);
+  await R.roadKm(places, [PIN, HSR], [BELLANDUR]);
   assert.equal(asked.length, 1);
 });
 
 test('if the road server fails, stored distances still work', async () => {
   broken = true;
-  assert.deepEqual((await get([HSR, PIN2], [BELLANDUR])).body, [[stored(HSR, BELLANDUR)], [null]]);
+  const [[a], [b]] = await R.roadKm(places, [HSR, PIN2], [BELLANDUR]);
+  assert.ok(a > 0);
+  assert.equal(b, null);
   assert.equal((await get([PIN2], [BELLANDUR])).status, 502);
+});
+
+test('returning visitors are not sent unchanged files again', async () => {
+  const first = await fetch(URL_ + '/places.json'), tag = first.headers.get('etag');
+  for (const t of [tag, 'W/' + tag]) { const again = await fetch(URL_ + '/places.json', { headers: { 'If-None-Match': t } }); assert.equal(again.status, 304); assert.equal((await again.text()).length, 0); }
+  assert.equal((await fetch(URL_ + '/places.json', { headers: { 'If-None-Match': '"old"' } })).status, 200);
 });

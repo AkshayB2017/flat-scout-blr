@@ -31,7 +31,8 @@ const offices=load('offices').filter(e=>{const t=e.tags,n=t['name:en']||t.name;
  .sort((a,b)=>!!b.tags.landuse-!!a.tags.landuse) // a whole campus before one building in it
  .map(e=>[...pos(e),e.tags['name:en']||e.tags.name,e.tags.place?'area':'office']).filter((x,i,a)=>a.findIndex(y=>y[2].toLowerCase()===x[2].toLowerCase())===i);
 const asOf=JSON.parse(fs.readFileSync(R+'food.json')).osm3s.timestamp_osm_base.slice(0,10);
-for(const d of['data','public'])fs.writeFileSync(path.join(__dirname,'..',d,'blr.json'),JSON.stringify({asOf,cats,areas,offices}));
+fs.writeFileSync(path.join(__dirname,'../data/blr.json'),JSON.stringify({asOf,cats,areas,offices}));
+require('child_process').execFileSync(process.execPath,[path.join(__dirname,'build-page-data.js')],{stdio:'inherit'}); // then run build-roads.js
 const km=(a,b,c,d)=>Math.hypot((c-a)*111.2,(d-b)*111.2*Math.cos(a*Math.PI/180));
 console.log(Object.fromEntries(Object.entries(cats).map(([k,v])=>[k,v.length])),'areas',areas.length,'offices',offices.length);
 for(const[n,a,b]of[['HSR',12.9116,77.6389],['Indiranagar',12.9784,77.6408],['Koramangala',12.9352,77.6245],['Whitefield',12.9698,77.75],['Electronic City',12.8452,77.6602],['Yelahanka',13.1007,77.5963],['Hebbal',13.0358,77.597],['Jayanagar',12.9299,77.5826]]){

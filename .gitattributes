@@ -1,0 +1,2 @@
+# Data files must keep their exact bytes
+*.json -text

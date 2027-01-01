@@ -1,4 +1,4 @@
-# Flat scout: feasibility and MVP plan (Bengaluru)
+# NeighbourhoodAnalyzer: feasibility and MVP plan (Bengaluru)
 
 Checked 1 January 2027.
 
