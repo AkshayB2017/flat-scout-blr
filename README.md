@@ -96,7 +96,7 @@ The same app runs on Cloudflare's free Workers plan, which does not sleep: https
 
 The Ola key is stored on Cloudflare. To set or change it, run `npx wrangler secret put OLA_MAPS_API_KEY` and paste it when asked. For your own copy, change the name in `wrangler.jsonc` and the web address in the link preview lines of `public/index.html`.
 
-Render and Cloudflare share one Ola allowance but count it separately, so do not run both for long.
+Render and Cloudflare share one Ola allowance but count it separately, so together they can use twice the daily limit below.
 
 ### Limits
 
