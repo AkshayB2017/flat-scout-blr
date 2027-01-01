@@ -21,3 +21,4 @@ test('thin areas use Ola places for trusted categories only, and well-mapped are
  for(const k of['gym','metro'])assert.deepEqual(part(a,k),part(b,k));
  assert.deepEqual(S.scoreFlat(data,P.Indiranagar,w,null,x),S.scoreFlat(data,P.Indiranagar,w));
  assert.deepEqual(S.scoreFlat(data,P.Hebbal,w,null,{food:undefined}),b)});
+test('areas just under the cut-off use Ola, busy ones do not',()=>{for(const[a,b]of[[12.9698,77.75],[12.8452,77.6602],[13.1007,77.5963]])assert.ok(S.mapped(data,{lat:a,lon:b})<S.THIN);assert.ok(S.mapped(data,P.HSR)>=S.THIN)});

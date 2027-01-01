@@ -28,7 +28,7 @@ const tripScore=(min,max)=>Math.round(clamp(1-(min-max*.7)/(max*.9))*100);
 function metroLink(data,a,b){const s=near(data,['metro'],a)[0],e=near(data,['metro'],b)[0];if(!s||!e||s.name===e.name)return null;return s.km<=2&&e.km<=2?{board:s,alight:e}:null}
 // Below THIN mapped places within 1 km, these categories use Ola's list instead when it is available.
 // Metro, shopping, gyms and parks always stay on OpenStreetMap: Ola's lists for them include unopened stations and mislabelled entries.
-const THIN=100,OLA_CATS=['bus','food','cafe','grocery','nightlife','health','school'];
+const THIN=150,OLA_CATS=['bus','food','cafe','grocery','nightlife','health','school'];
 function mapped(data,p){let n=0;for(const l of Object.values(data.cats))for(const q of l)if(km(p.lat,p.lon,q[0],q[1])<1)n++;return n}
 /* extra: {cat:[{name,m}]} from Ola, used only where the area is thinly mapped. */
 /* prefs: {walk, weights:{cat:0..3}, places:[{label,lat,lon,max,kind,weight}], mode}. roads: km per place, same order. */
