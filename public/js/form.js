@@ -44,12 +44,14 @@ export function drawForm() {
   $('walk').value = st.walk;
 }
 
-// Area names that match what is being typed, from the stored list.
+// Areas and work sites that match what is being typed, from the stored lists. Spaces do not matter: "ecoworld" finds "Eco World".
 function localMatches(text) {
-  const t = text.toLowerCase(), starts = a => a[2].toLowerCase().startsWith(t), suburb = a => a[3] === 'suburb';
-  return app.data.areas
-    .filter(a => a[2].toLowerCase().includes(t) && inTrialArea(a[0], a[1]))
-    .sort((a, b) => (starts(b) - starts(a)) || (suburb(b) - suburb(a)) || a[2].length - b[2].length)
+  const plain = s => s.toLowerCase().replace(/[\s.-]/g, ''), t = plain(text);
+  if (!t) return [];
+  const starts = a => plain(a[2]).startsWith(t), suburb = a => a[3] === 'suburb', office = a => a[3] === 'office';
+  return [...app.data.areas, ...app.data.offices]
+    .filter(a => plain(a[2]).includes(t) && inTrialArea(a[0], a[1]))
+    .sort((a, b) => (starts(b) - starts(a)) || (suburb(b) - suburb(a)) || (office(a) - office(b)) || a[2].length - b[2].length)
     .slice(0, 5)
     .map(([lat, lon, name, detail]) => ({ name, lat, lon, detail }));
 }

@@ -12,17 +12,18 @@ export const PRESETS = {
   'Work from home': { metro: 1, bus: 0, food: 2, cafe: 3, grocery: 3, shopping: 1, nightlife: 1, gym: 2, park: 2, health: 1, school: 0 },
 };
 
-// What a first-time visitor sees.
+// What a first-time visitor sees. Use suburbs from data/blr.json with at least 150 places nearby, so that
+// opening the page needs no road or Ola place search. A test checks this.
 export const example = () => ({
   example: true,
   flats: [
-    { name: 'HSR Layout', lat: 12.9116, lon: 77.6389 },
-    { name: 'Indiranagar', lat: 12.9784, lon: 77.6408 },
-    { name: 'Whitefield', lat: 12.9698, lon: 77.75 },
+    { name: 'HSR Layout', lat: 12.91162, lon: 77.63886 },
+    { name: 'Indiranagar', lat: 12.97329, lon: 77.64047 },
+    { name: 'Marathahalli', lat: 12.95526, lon: 77.69842 },
   ],
   places: [
-    { label: 'Work: Bellandur', lat: 12.9304, lon: 77.6784, max: 45, kind: 'work' },
-    { label: 'Friend: Jayanagar', lat: 12.9299, lon: 77.5826, max: 60, kind: 'friend' },
+    { label: 'Work: Bellandur', lat: 12.92921, lon: 77.67704, max: 45, kind: 'work' },
+    { label: 'Friend: Jayanagar', lat: 12.92927, lon: 77.58242, max: 60, kind: 'friend' },
   ],
   mode: 'car',
   walk: 15,

@@ -15,6 +15,7 @@ function olaKey() {
 module.exports = {
   PORT: process.env.PORT || 5178,
   HOST: process.env.HOST || '127.0.0.1', // this computer only, unless hosting sets 0.0.0.0
+  ROADS_FILE: path.join(ROOT, 'data/roads.json'), // made by scripts/build-roads.js
   PUBLIC_DIR: path.join(ROOT, 'public'),
   USER_AGENT: 'flat-scout-prototype/0.1',
 

@@ -26,7 +26,7 @@ Adds travel times with current traffic and popular places nearby. Copy `.env.exa
 
 ## Refresh the map data
 
-In a bash shell, run `scripts/fetch.sh <group> https://overpass-api.de/api/interpreter` for each of `transit`, `food`, `shops`, `services` and `areas`, one at a time. Then run `npm run data`.
+In a bash shell, run `scripts/fetch.sh <group> https://overpass-api.de/api/interpreter` for each of `transit`, `food`, `shops`, `services`, `offices` and `areas`, one at a time. Then run `npm run data`, which also asks the public road server for distances between suburbs and work sites.
 
 ## Where things are
 
@@ -60,7 +60,8 @@ To swap a provider, change its file in `services/` and keep what it returns the 
 
 Everything else:
 
-- `data/blr.json`: Bengaluru places snapshot, copied to `public/`
+- `data/blr.json`: Bengaluru places, areas and work sites, copied to `public/`
+- `data/roads.json`: road distances between suburbs and work sites, used before asking the road server
 - `test/`: checks
 - [PLAN.md](PLAN.md): feasibility, costs and MVP plan
 - [TESTING.md](TESTING.md): how to run a user test
