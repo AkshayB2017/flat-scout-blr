@@ -24,6 +24,7 @@ async function get(url){if(cache.has(url))return cache.get(url);
  const j=await r.json();if(cache.size>500)cache.clear();cache.set(url,j);return j}
 // Ola Maps is optional. The key stays on this server: it is read from .env, never sent to the page or logged.
 // Ola results are not cached or saved, because its terms do not say that is allowed.
+const NOMINATIM=process.env.NOMINATIM_BASE||'https://nominatim.openstreetmap.org';
 const OLA=process.env.OLA_BASE||'https://api.olamaps.io';
 const olaKey=()=>{if(process.env.OLA_MAPS_API_KEY!==undefined)return process.env.OLA_MAPS_API_KEY.trim();try{return(fs.readFileSync(path.join(__dirname,'.env'),'utf8').match(/^\s*OLA_MAPS_API_KEY\s*=\s*["']?([^"'\s#]*)/m)||[])[1]||''}catch{return''}};
 async function ola(p,q){const r=await fetch(OLA+p+'?'+new URLSearchParams({...q,api_key:olaKey()}),{headers:{'X-Request-Id':require('crypto').randomUUID()},signal:AbortSignal.timeout(12000)});
@@ -40,8 +41,13 @@ http.createServer(async(q,s)=>{const send=(c,o)=>{s.writeHead(c,{...HEAD,'Conten
   if(p==='/healthz')return send(200,{ok:true});
   if(p.startsWith('/api/'))visitor(q);
   if(u.pathname==='/api/geocode'){const t=(u.searchParams.get('q')||'').trim().slice(0,150);if(t.length<3)return send(400,{error:'Type at least 3 characters'});
-   const j=await get('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=in&bounded=1&viewbox=77.40,13.20,77.85,12.78&q='+encodeURIComponent(t));
-   return send(200,j.map(x=>({lat:+x.lat,lon:+x.lon,name:x.name||x.display_name.split(',')[0],detail:x.display_name.split(',').slice(1,4).join(',').trim()})))}
+   let r=[],err;
+   try{const j=await get(NOMINATIM+'/search?format=json&limit=5&countrycodes=in&bounded=1&viewbox=77.40,13.20,77.85,12.78&q='+encodeURIComponent(t));
+    r=j.map(x=>({lat:+x.lat,lon:+x.lon,name:x.name||x.display_name.split(',')[0],detail:x.display_name.split(',').slice(1,4).join(',').trim(),from:'OpenStreetMap'}))}catch(e){err=e}
+   // Ola is the backup, for when the free OpenStreetMap search fails or finds nothing.
+   if(!r.length&&olaKey())try{spend('search',1);const l=(await ola('/places/v1/autocomplete',{input:t,location:'12.9716,77.5946',radius:30000,strictbounds:true})).predictions;
+    if(Array.isArray(l)){err=null;r=l.map(x=>({lat:num(x.geometry?.location?.lat),lon:num(x.geometry?.location?.lng),name:x.structured_formatting?.main_text||x.description||'',detail:String(x.structured_formatting?.secondary_text||'').split(',').slice(0,3).join(',').trim(),from:'Ola Maps'})).filter(x=>x.name&&x.lat!==null&&x.lon!==null&&inBlr(x.lat,x.lon)).slice(0,5)}}catch(e){err=err||e}
+   if(err)throw err;return send(200,r)}
   if(u.pathname==='/api/roads'){const pts=(u.searchParams.get('pts')||'').split(';').map(p=>p.split(',').map(Number)),n=+u.searchParams.get('from');
    if(pts.length<2||pts.length>12||!(n>0&&n<pts.length)||!pts.every(p=>p.length===2&&inBlr(p[0],p[1])))return send(400,{error:'Bad points'});
    const ix=[...pts.keys()];const j=await get(`https://router.project-osrm.org/table/v1/driving/${pts.map(p=>p[1]+','+p[0]).join(';')}?sources=${ix.slice(0,n).join(';')}&destinations=${ix.slice(n).join(';')}&annotations=distance`);
