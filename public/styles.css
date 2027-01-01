@@ -1,0 +1,362 @@
+/* Colours. The second block is dark mode. */
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --ink: #1d1226;
+  --mut: #665a70;
+  --line: #ddd3e3;
+  --pur: #5b1f78;
+  --pale: #f4ecf8;
+  --grn: #0b8043;
+  --bad: #b3261e;
+  --yel: #ffd23f;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #170d1f;
+    --ink: #f5eefa;
+    --mut: #b9a9c5;
+    --line: #432f52;
+    --pale: #26172f;
+    --grn: #5fd08f;
+    --bad: #ff9a8f;
+  }
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.5 'Anek Latin',system-ui,sans-serif;
+  overflow-x: clip;
+}
+
+/* Page header and two-column layout */
+header {
+  background: var(--pur);
+  color: #fff;
+  padding: 22px max(4vw,16px) 24px;
+}
+h1 {
+  font-size: clamp(32px,4.4vw,48px);
+  line-height: 1.05;
+  margin: 0 0 6px;
+  font-weight: 800;
+}
+header p {
+  margin: 0;
+  max-width: 62ch;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0,430px) minmax(0,1fr);
+}
+#form {
+  padding: 22px max(16px,2vw) 30px max(4vw,16px);
+  border-right: 1px solid var(--line);
+}
+h2 {
+  font-size: 21px;
+  line-height: 1.2;
+  margin: 26px 0 8px;
+  font-weight: 700;
+}
+#form h2:first-child {
+  margin-top: 0;
+}
+p.h {
+  margin: 0 0 8px;
+  color: var(--mut);
+  font-size: 15px;
+}
+
+/* Buttons and inputs */
+button,input,select {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+input[type=text],select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--mut);
+  border-radius: 8px;
+  background: var(--bg);
+}
+:focus-visible {
+  outline: 3px solid var(--yel);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--pur);
+}
+.add {
+  display: flex;
+  gap: 8px;
+}
+.add button,.b {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pur);
+  color: #fff;
+  font-weight: 700;
+  flex: none;
+}
+.b2 {
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 1px solid var(--mut);
+  border-radius: 8px;
+  background: none;
+}
+.b2[aria-pressed=true] {
+  background: var(--pur);
+  border-color: var(--pur);
+  color: #fff;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Search suggestions and lists */
+.sug button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  background: var(--pale);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 12px;
+}
+.sug small,.err {
+  color: var(--mut);
+}
+.err {
+  color: var(--bad);
+}
+ul {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+li.it {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+li.it span {
+  flex: 1;
+}
+li.it select {
+  width: auto;
+}
+.x {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font-size: 22px;
+}
+
+/* What matters nearby */
+.w {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 3px 0;
+  gap: 8px;
+}
+.seg {
+  display: flex;
+}
+.seg button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: none;
+  padding: 4px 9px;
+  font-size: 14px;
+  margin-left: -1px;
+}
+.seg button[aria-pressed=true] {
+  background: var(--pur);
+  color: #fff;
+  border-color: var(--pur);
+}
+
+/* Map and results */
+#map {
+  height: min(58vh,520px);
+  background: var(--pale);
+  z-index: 0;
+}
+#out {
+  padding: 22px max(4vw,16px) 40px max(16px,2vw);
+}
+#verdict {
+  font-size: clamp(24px,2.6vw,32px);
+  line-height: 1.15;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr));
+  gap: 30px 26px;
+  margin-top: 20px;
+}
+
+/* Result cards */
+.c>div:first-child {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  border-bottom: 4px solid var(--pur);
+  padding-bottom: 6px;
+}
+.c h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
+}
+.sc {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: .9;
+}
+.fl {
+  color: var(--bad);
+  font-weight: 500;
+  margin: 8px 0;
+}
+.warn {
+  background: var(--yel);
+  color: #1d1226;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin: 10px 0;
+  font-size: 15px;
+}
+.p {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.p b {
+  display: flex;
+  justify-content: space-between;
+}
+.bar {
+  height: 7px;
+  background: var(--pale);
+  margin: 3px 0 5px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--grn);
+}
+.bar i.lo {
+  background: var(--bad);
+}
+.p small {
+  color: var(--mut);
+  font-size: 15px;
+  display: block;
+}
+.p a {
+  color: inherit;
+}
+.fb {
+  margin-top: 12px;
+}
+.ola {
+  border-left: 0;
+  background: var(--pale);
+  padding: 6px 10px;
+  margin-top: 6px;
+  border-radius: 6px;
+}
+.olap {
+  margin-top: 12px;
+}
+.pin {
+  background: var(--pur);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font: 700 15px 'Anek Latin',sans-serif;
+}
+.pin.o {
+  background: #1d1226;
+  border-radius: 6px;
+}
+
+/* Footer */
+footer {
+  padding: 16px max(4vw,16px) 30px;
+  border-top: 1px solid var(--line);
+  color: var(--mut);
+  font-size: 15px;
+}
+footer a {
+  color: inherit;
+}
+@media(max-width:900px) {
+  main {
+    grid-template-columns: minmax(0,1fr);
+  }
+  #form {
+    border: 0;
+    padding-right: max(4vw,16px);
+  }
+  #out {
+    padding-left: max(4vw,16px);
+  }
+  #map {
+    height: 46vh;
+  }
+}
+
+/* Test mode */
+#test {
+  background: var(--pale);
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+#test h2 {
+  margin-top: 0;
+}
+#test label {
+  display: block;
+  margin: 10px 0 4px;
+}
+#test p.row {
+  margin: 14px 0 0;
+}
+.blind #verdict,.blind #why,.blind #cards {
+  display: none;
+}
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}

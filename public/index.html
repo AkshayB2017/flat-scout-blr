@@ -3,38 +3,8 @@
 <title>Flat scout Bengaluru</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
-:root{color-scheme:light;--bg:#fff;--ink:#1d1226;--mut:#665a70;--line:#ddd3e3;--pur:#5b1f78;--pale:#f4ecf8;--grn:#0b8043;--bad:#b3261e;--yel:#ffd23f}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170d1f;--ink:#f5eefa;--mut:#b9a9c5;--line:#432f52;--pale:#26172f;--grn:#5fd08f;--bad:#ff9a8f}}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Anek Latin',system-ui,sans-serif;overflow-x:clip}
-header{background:var(--pur);color:#fff;padding:22px max(4vw,16px) 24px}h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800}header p{margin:0;max-width:62ch}
-main{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr)}
-#form{padding:22px max(16px,2vw) 30px max(4vw,16px);border-right:1px solid var(--line)}
-h2{font-size:21px;line-height:1.2;margin:26px 0 8px;font-weight:700}#form h2:first-child{margin-top:0}
-p.h{margin:0 0 8px;color:var(--mut);font-size:15px}
-button,input,select{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
-input[type=text],select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--mut);border-radius:8px;background:var(--bg)}
-:focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px var(--pur)}
-.add{display:flex;gap:8px}.add button,.b{min-height:44px;padding:6px 16px;border:0;border-radius:8px;background:var(--pur);color:#fff;font-weight:700;flex:none}
-.b2{min-height:44px;padding:4px 14px;border:1px solid var(--mut);border-radius:8px;background:none}
-.b2[aria-pressed=true]{background:var(--pur);border-color:var(--pur);color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sug button{display:block;width:100%;text-align:left;min-height:44px;background:var(--pale);border:0;border-bottom:1px solid var(--line);padding:6px 12px}.sug small,.err{color:var(--mut)}.err{color:var(--bad)}
-ul{list-style:none;margin:8px 0;padding:0}li.it{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}li.it span{flex:1}li.it select{width:auto}.x{min-width:44px;min-height:44px;border:0;background:none;font-size:22px}
-.w{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);padding:3px 0;gap:8px}
-.seg{display:flex}.seg button{min-height:44px;border:1px solid var(--line);background:none;padding:4px 9px;font-size:14px;margin-left:-1px}.seg button[aria-pressed=true]{background:var(--pur);color:#fff;border-color:var(--pur)}
-#map{height:min(58vh,520px);background:var(--pale);z-index:0}#out{padding:22px max(4vw,16px) 40px max(16px,2vw)}
-#verdict{font-size:clamp(24px,2.6vw,32px);line-height:1.15;font-weight:800;margin:0 0 6px}
-#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:30px 26px;margin-top:20px}
-.c>div:first-child{display:flex;align-items:end;gap:12px;border-bottom:4px solid var(--pur);padding-bottom:6px}.c h3{flex:1;margin:0;font-size:22px;line-height:1.15}.sc{font-size:44px;font-weight:800;line-height:.9}
-.fl{color:var(--bad);font-weight:500;margin:8px 0}.warn{background:var(--yel);color:#1d1226;padding:8px 12px;border-radius:8px;margin:10px 0;font-size:15px}
-.p{padding:8px 0;border-bottom:1px solid var(--line)}.p b{display:flex;justify-content:space-between}.bar{height:7px;background:var(--pale);margin:3px 0 5px}.bar i{display:block;height:100%;background:var(--grn)}.bar i.lo{background:var(--bad)}.p small{color:var(--mut);font-size:15px;display:block}
-.p a{color:inherit}.fb{margin-top:12px}.ola{border-left:0;background:var(--pale);padding:6px 10px;margin-top:6px;border-radius:6px}.olap{margin-top:12px}.pin{background:var(--pur);color:#fff;border:2px solid #fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font:700 15px 'Anek Latin',sans-serif}.pin.o{background:#1d1226;border-radius:6px}
-footer{padding:16px max(4vw,16px) 30px;border-top:1px solid var(--line);color:var(--mut);font-size:15px}footer a{color:inherit}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#form{border:0;padding-right:max(4vw,16px)}#out{padding-left:max(4vw,16px)}#map{height:46vh}}
-#test{background:var(--pale);padding:16px;border-radius:8px;margin-bottom:20px}#test h2{margin-top:0}#test label{display:block;margin:10px 0 4px}#test p.row{margin:14px 0 0}
-.blind #verdict,.blind #why,.blind #cards{display:none}button:disabled{opacity:.5;cursor:not-allowed}
-</style></head><body>
+<link rel="stylesheet" href="styles.css">
+</head><body>
 <header><h1>Flat scout Bengaluru</h1><p>Tell it how you live, add the flats you are considering, and see what each one is really near.</p></header>
 <main><section id="form">
 <h2>Flats to compare</h2><p class="h" id="exnote">Showing an example. Remove these and add your own, up to 4.</p>
@@ -49,122 +19,7 @@ footer{padding:16px max(4vw,16px) 30px;border-top:1px solid var(--line);color:va
 <p style="margin-top:20px"><button class="b2" id="reset">Clear everything saved on this device</button></p>
 </section><section><div id="map"></div><div id="out"><div id="test" hidden></div><p id="verdict" aria-live="polite">Loading Bengaluru data</p><p class="h" id="why"></p><div id="cards"></div></div></section></main>
 <footer id="foot"></footer>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="scoring.js"></script>
-<script>{
-const $=i=>document.getElementById(i),S=Scoring,TEST=new URLSearchParams(location.search).has('test'),KEY=TEST?'flatscout-test':'flatscout1',LV=['Skip','Nice','Matters','Must'];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const PRE={'Going out often':{metro:2,bus:1,food:3,cafe:2,grocery:1,shopping:2,nightlife:2,gym:1,park:0,health:1,school:0},
-'Metro commuter':{metro:3,bus:2,food:2,cafe:1,grocery:2,shopping:1,nightlife:0,gym:1,park:1,health:1,school:0},
-'Family with kids':{metro:1,bus:1,food:1,cafe:0,grocery:3,shopping:1,nightlife:0,gym:0,park:3,health:3,school:3},
-'Work from home':{metro:1,bus:0,food:2,cafe:3,grocery:3,shopping:1,nightlife:1,gym:2,park:2,health:1,school:0}};
-const EX=()=>({example:true,flats:[{name:'HSR Layout',lat:12.9116,lon:77.6389},{name:'Indiranagar',lat:12.9784,lon:77.6408},{name:'Whitefield',lat:12.9698,lon:77.75}],
-places:[{label:'Work: Bellandur',lat:12.9304,lon:77.6784,max:45,kind:'work'},{label:'Friend: Jayanagar',lat:12.9299,lon:77.5826,max:60,kind:'friend'}],mode:'car',walk:15,preset:'Going out often',weights:{...PRE['Going out often']},fb:{}});
-let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}const blank=()=>({...EX(),flats:[],places:[],example:false,t:{},...(TEST?{preset:'',weights:Object.fromEntries(Object.keys(S.CATS).map(k=>[k,0]))}:{})});st=st&&st.weights?st:TEST?blank():EX();if(TEST)st.t||={};let last=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
-let olaOn=false,D,kind='work',map,layer,run=0;
-const id=f=>f.lat.toFixed(5)+','+f.lon.toFixed(5),inB=(a,b)=>a>12.82&&a<13.16&&b>77.45&&b<77.8;
-function coords(t){const m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);return m&&{lat:+m[1],lon:+m[2]}}
-const nearName=p=>{let b=null,m=3;for(const a of D?.areas||[]){const d=S.km(p.lat,p.lon,a[0],a[1]);if(d<m){m=d;b=a[2]}}return b?'Pin near '+b:'Pin '+p.lat.toFixed(4)+', '+p.lon.toFixed(4)};
-function addFlat(o){if(!inB(o.lat,o.lon))return $('flats').innerHTML='<p class="err">That is outside the Bengaluru area this trial covers.</p>';if(st.flats.length>=4)return $('flats').innerHTML='<p class="err">Remove a flat first. The limit is 4.</p>';st.example=false;st.flats.push(o);go()}
-function addPlace(o){if(!inB(o.lat,o.lon))return $('places').innerHTML='<p class="err">That is outside the Bengaluru area this trial covers.</p>';if(st.places.length>=6)return $('places').innerHTML='<p class="err">Remove a place first. The limit is 6.</p>';st.example=false;st.places.push({label:(kind==='work'?'Work: ':'Friend: ')+o.name,lat:o.lat,lon:o.lon,max:kind==='work'?45:60,kind});go()}
-function finder(q,b,box,add){const inp=$(q),sug=$(box);
- const show=l=>{sug.innerHTML=l.map((x,i)=>`<button data-i="${i}">${esc(x.name)} <small>${esc(x.detail||'')}</small></button>`).join('')+(l[0]?.from?`<p class="h">Results from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${esc(l[0].from)}</a></p>`:'');sug.onclick=e=>{const k=e.target.closest('button');if(k){inp.value='';sug.innerHTML='';add(l[k.dataset.i])}}};
- const local=t=>{t=t.toLowerCase();return D.areas.filter(a=>a[2].toLowerCase().includes(t)&&inB(a[0],a[1])).sort((a,b)=>(b[2].toLowerCase().startsWith(t)-a[2].toLowerCase().startsWith(t))||(b[3]==='suburb')-(a[3]==='suburb')||a[2].length-b[2].length).slice(0,5).map(a=>({name:a[2],lat:a[0],lon:a[1],detail:a[3]}))};
- inp.oninput=()=>{const t=inp.value.trim();D&&t.length>1&&!coords(t)?show(local(t)):sug.innerHTML=''};
- const search=async()=>{const t=inp.value.trim();if(!t)return;const c=coords(t);if(c){inp.value='';sug.innerHTML='';return add({...c,name:nearName(c)})}
-  if(/goo\.gl|maps\.app/.test(t))return sug.innerHTML='<p class="err">Short links hide the location. Open it in Google Maps, then paste the full address-bar link or the coordinates.</p>';
-  sug.innerHTML='<p class="h">Searching</p>';try{const r=await fetch('/api/geocode?q='+encodeURIComponent(t)),j=await r.json();if(!r.ok)throw Error(j.error);j.length?show(j):sug.innerHTML='<p class="err">No match in Bengaluru. Try the area name, or click the map.</p>'}catch(e){sug.innerHTML=`<p class="err">${esc(e.message)}</p>`}};
- $(b).onclick=search;inp.onkeydown=e=>{if(e.key==='Enter')search()}}
-function form(){
- $('exnote').textContent=st.example?'Showing an example. Remove these and add your own, up to 4.':'Up to 4 at a time.';
- $('flatl').innerHTML=st.flats.map((f,i)=>`<li class="it"><span>${i+1}. ${esc(f.name)}</span><button class="x" data-i="${i}" aria-label="Remove ${esc(f.name)}">×</button></li>`).join('');
- $('placel').innerHTML=st.places.map((f,i)=>`<li class="it"><span>${esc(f.label)}</span><select data-i="${i}" aria-label="Longest trip to ${esc(f.label)}">${[20,30,45,60,90].map(m=>`<option value="${m}" ${m===f.max?'selected':''}>${m} min max</option>`).join('')}</select><button class="x" data-i="${i}" aria-label="Remove ${esc(f.label)}">×</button></li>`).join('');
- $('presets').innerHTML=Object.keys(PRE).map(k=>`<button class="b2" data-k="${k}" aria-pressed="${st.preset===k}">${k}</button>`).join('');
- $('weights').innerHTML=Object.entries(S.CATS).map(([k,c])=>`<div class="w"><span>${c.label}</span><div class="seg" role="group" aria-label="${c.label}">${LV.map((l,i)=>`<button data-k="${k}" data-v="${i}" aria-pressed="${st.weights[k]===i}">${l}</button>`).join('')}</div></div>`).join('');
- $('mode').value=st.mode;$('walk').value=st.walk}
-const pin=(t,o)=>L.divIcon({className:'',html:`<div class="pin ${o?'o':''}">${t}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
-const dir=(f,t,m)=>`https://www.google.com/maps/dir/?api=1&origin=${f.lat},${f.lon}&destination=${t.lat},${t.lon}&travelmode=${m}`;
-function draw(){if(!map)return;layer.clearLayers();const b=[];
- st.places.forEach(p=>{b.push([p.lat,p.lon]);L.marker([p.lat,p.lon],{icon:pin(p.kind==='work'?'W':'F',1)}).bindTooltip(esc(p.label)).addTo(layer)});
- st.flats.forEach((f,i)=>{b.push([f.lat,f.lon]);L.circle([f.lat,f.lon],{radius:st.walk/60*4800/1.3,color:'#5b1f78',weight:2,fillOpacity:.08,interactive:false}).addTo(layer);L.marker([f.lat,f.lon],{icon:pin(i+1),zIndexOffset:500}).bindTooltip(esc(f.name)).addTo(layer)});
- if(b.length)map.fitBounds(b,{padding:[45,45],maxZoom:15})}
-// Test mode (?test): the tester's own pick is locked in before any score is shown.
-// The export leaves out coordinates and the names of work and friends' places.
-const snap=()=>({weights:{...st.weights},preset:st.preset||'custom',walk:st.walk,mode:st.mode,flats:last.map((x,i)=>({name:x.f.name,rank:i+1,score:x.score,missed:x.fails.length,thinData:x.thin,
- trips:x.trips.map(t=>({kind:t.kind,min:t.min,max:t.max})),parts:x.parts.map(p=>({key:p.key,score:p.score,...(p.ola?{source:'ola'}:{within:p.within})}))}))});
-function testPanel(){const b=$('test'),t=st.t;if(!TEST)return;b.hidden=false;document.body.classList.toggle('blind',!t.first&&st.flats.length>0);
- const names=[...new Set(st.flats.map(f=>f.name))],opt=v=>'<option value="">Choose</option>'+names.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('');
- b.innerHTML='<h2>Test session</h2>'+(!t.first?`<p class="h">Add 2 to 4 flats, choose what matters nearby, then answer this before seeing any scores.</p>
- <label for="tcode">Tester code, not a name</label><input type="text" id="tcode" data-t="code" value="${esc(t.code||'')}" placeholder="T1">
- <label for="tgut">Which would you pick today?</label><select id="tgut" data-t="gut">${opt(t.gut)}</select>
- <label for="twhy">Why that one?</label><input type="text" id="twhy" data-t="why" value="${esc(t.why||'')}">
- <p class="row"><button class="b" id="treveal">Show scores</button></p>`
- :`<p class="h">Tester ${esc(t.code)} picked ${esc(t.gut)} before seeing scores. Read the results below, then finish here.</p>
- <label for="tfinal">Which would you pick now?</label><select id="tfinal" data-t="final">${opt(t.final)}</select>
- <label for="tsense">Does the top result make sense to you?</label><select id="tsense" data-t="sense">${['','Yes','Partly','No'].map(v=>`<option value="${v}" ${v===(t.sense||'')?'selected':''}>${v||'Choose'}</option>`).join('')}</select>
- <label for="tmiss">What would decide it for you that is not shown here?</label><input type="text" id="tmiss" data-t="missing" value="${esc(t.missing||'')}">
- <p class="row"><button class="b" id="tsave">Download feedback</button><button class="b2" id="tnext">Start next tester</button></p>`)+'<p class="err" id="terr" role="alert"></p>';ready()}
-const ready=()=>{const b=$('treveal');if(b)b.disabled=!(st.t.code?.trim()&&names2()&&last&&Object.values(st.weights).some(Boolean))},names2=()=>st.flats.length>1&&st.flats.some(f=>f.name===st.t.gut);
-$('test').oninput=e=>{const k=e.target.dataset.t;if(k){st.t[k]=e.target.value;save();ready()}};
-$('test').onclick=e=>{const t=st.t,i=e.target.id;
- if(i==='treveal'&&last){t.first=snap();t.started=new Date().toISOString();save();testPanel()}
- if(i==='tsave'){if(!last||!t.final||!t.sense)return $('terr').textContent='Answer the two questions above first.';
-  const o={version:1,code:t.code.trim(),started:t.started,saved:new Date().toISOString(),gutPick:t.gut,gutWhy:t.why||'',finalPick:t.final,topMakesSense:t.sense,missing:t.missing||'',first:t.first,end:snap(),
-   verdicts:st.flats.map(f=>({name:f.name,liveHere:st.fb[id(f)]?.v||'',scoreMissed:st.fb[id(f)]?.n||''}))};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='feedback-'+(o.code.replace(/[^\w-]/g,'')||'tester')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);t.downloaded=true;save();$('terr').textContent=''}
- if(i==='tnext'){if(!t.downloaded&&!t.skip){t.skip=true;return $('terr').textContent='This session is not downloaded. Press again to discard it.'}st=blank();go()}};
-async function go(){last=null;save();form();draw();testPanel();const me=++run;
- if(!st.flats.length){$('verdict').textContent='Add a flat to see what it is near.';$('why').textContent='';$('cards').innerHTML='';return}
- let roads=null;if(st.places.length){$('verdict').textContent='Checking travel distances';try{const r=await fetch(`/api/roads?from=${st.flats.length}&pts=`+[...st.flats,...st.places].map(p=>p.lat.toFixed(5)+','+p.lon.toFixed(5)).join(';'));if(r.ok)roads=await r.json()}catch{}}
- const extra=await Promise.all(st.flats.map(areaFill));
- if(me!==run)return;
- const res=st.flats.map((f,i)=>({f,i,...S.scoreFlat(D,f,st,roads?.[i],extra[i])})).sort((a,b)=>!!a.fails.length-!!b.fails.length||b.score-a.score),A=res[0],B=res[1];
- if(A.score===null){$('verdict').textContent='Choose what matters to get a score.';$('why').textContent='';$('cards').innerHTML='';return}
- last=res;testPanel();const clean=!A.fails.length;$('verdict').textContent=!clean?`None of these meets everything you need. ${A.f.name} comes closest.`:B&&!B.fails.length&&A.score-B.score<5?`${A.f.name} and ${B.f.name} are close to a tie.`:`${A.f.name} fits you best${B?' of these':''}.`;
- if(!clean&&res.length===1)$('verdict').textContent=`${A.f.name} misses something you need.`;
- const items=[...A.parts,...A.trips.map(t=>({label:t.label,score:t.score}))];let w='';
- if(B){const o=[...B.parts,...B.trips],df=items.map((x,i)=>({l:x.label,d:x.score-o[i].score})).sort((a,b)=>b.d-a.d),up=df[0],dn=df[df.length-1];w=(up.d>7?`Its biggest edge over ${B.f.name} is ${up.l}. `:'')+(dn.d<-7?`${B.f.name} does better on ${dn.l}.`:'')}
- $('why').textContent=w;
- $('cards').innerHTML=res.map(r=>{const f=r.f,fb=st.fb[id(f)]||{};return`<article class="c"><div><h3>${r.i+1}. ${esc(f.name)}</h3><span class="sc" title="Score out of 100">${r.score}</span></div>
- ${r.fails.map(x=>`<p class="fl">${esc(x)}</p>`).join('')}${r.thin?`<p class="warn">${r.ola?`OpenStreetMap has only ${r.mapped} places within 1 km, so parts marked Ola Maps use its places instead. Ola lists more, so this score may run high next to others.`:`Only ${r.mapped} places are mapped within 1 km, so this score may be too low. Check in person.`}</p>`:''}
- ${r.trips.map(t=>`<div class="p"><b><span>${esc(t.label)}</span><span>~${t.min} min</span></b><div class="bar"><i class="${t.score<40?'lo':''}" style="width:${t.score}%"></i></div><small>${t.road.toFixed(1)} km ${t.estimated?'(rough, routing was unavailable)':'by road'}, peak-hour estimate. ${t.border?`Borderline for your ${t.max} min limit. `:''}<a target="_blank" rel="noopener" href="${dir(f,t,'driving')}">Live traffic</a>${t.metro?`<br>Metro possible: ${esc(t.metro.board.name)} to ${esc(t.metro.alight.name)}. <a target="_blank" rel="noopener" href="${dir(f,t,'transit')}">Transit route</a>`:''}</small>${olaOn?`<small class="ola" data-trip="${r.i},${t.i}">Checking Ola Maps</small>`:''}</div>`).join('')}
- ${r.parts.slice().sort((a,b)=>b.weight-a.weight).map(p=>`<div class="p"><b><span>${p.label}${p.must?' (must)':''}</span><span>${p.within}${p.ola&&p.within>=45?'+':''} in ${Math.round(p.limit)} min</span></b><div class="bar"><i class="${p.score<40?'lo':''}" style="width:${p.score}%"></i></div><small>${p.top.length?p.top.map(x=>`${esc(x.name)}, ${Math.max(1,Math.round(x.min))} min walk`).join('<br>'):p.nearest?`Nearest is about ${Math.max(1,Math.round(p.nearest.min))} min walk`:'None mapped nearby'}${p.ola?`<br>From ${OLAC}`:''}</small></div>`).join('')}
- ${olaOn?`<div class="olap"><button class="b2" data-ola="${r.i}">Show nearby places from Ola Maps</button></div>`:''}<div class="fb"><p class="h">Would you live here?</p><div class="row">${['Yes','Maybe','No'].map(v=>`<button class="b2" data-f="${id(f)}" data-v="${v}" aria-pressed="${fb.v===v}">${v}</button>`).join('')}</div><input type="text" style="margin-top:8px" data-n="${id(f)}" value="${esc(fb.n||'')}" placeholder="What did the score miss?" aria-label="What did the score miss for ${esc(f.name)}"></div></article>`}).join('');if(olaOn&&st.places.length)olaTrips(me)}
-// Ola travel times and the places button never change the score. Only areaFill does, in thinly mapped areas.
-const OLAC='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Ola Maps</a>';
-// Answers are kept in this page's memory only, never saved. A travel time is reused for 15 minutes, then asked again on the next change.
-const olaA=new Map();
-async function areaFill(f){if(!olaOn||S.mapped(D,f)>=S.THIN)return null;const at=c=>id(f)+c,cs=S.OLA_CATS.filter(c=>st.weights[c]),need=cs.filter(c=>!olaA.has(at(c)));
- if(need.length){const p=fetch(`/api/ola/area?lat=${f.lat.toFixed(5)}&lon=${f.lon.toFixed(5)}&cats=${need}`).then(r=>r.ok?r.json():{}).catch(()=>({}));
-  for(const c of need)olaA.set(at(c),p.then(j=>{if(!j[c])olaA.delete(at(c));return j[c]}))}
- return Object.fromEntries(await Promise.all(cs.map(async c=>[c,await olaA.get(at(c))])))}
-const olaT=new Map(),olaP=new Map(),FRESH=15*60e3,pair=(f,p)=>id(f)+'>'+id(p);
-const held=(f,p)=>{const x=olaT.get(pair(f,p));return x&&(x.wait||Date.now()-x.at<FRESH)?x:null};
-async function olaFetch(){const n=S.missing(st.flats,st.places,held);if(!n.flats.length)return;
- let done;const wait=new Promise(r=>done=r),each=f=>n.flats.forEach((a,i)=>n.places.forEach((p,k)=>f(pair(a,p),i,k)));
- each(k=>olaT.set(k,{wait}));let j=null,err='Ola Maps did not answer.';
- try{const r=await fetch(`/api/ola/trips?from=${n.flats.length}&pts=`+[...n.flats,...n.places].map(id).join(';')),b=await r.json();r.ok?j=b:err=b.error}catch{}
- each((k,i,c)=>olaT.set(k,j?{at:Date.now(),min:j[i]?.[c]??null}:{at:0,err}));done()}
-async function olaTrips(me){olaFetch();await Promise.all(st.flats.flatMap(f=>st.places.map(p=>olaT.get(pair(f,p))?.wait)));if(me!==run)return;
- for(const e of document.querySelectorAll('[data-trip]')){const[a,b]=e.dataset.trip.split(',').map(Number),x=olaT.get(pair(st.flats[a],st.places[b]));if(!x||x.wait)continue;
-  const d=new Date(x.at),h=d.getHours(),peak=d.getDay()%6&&((h>=8&&h<11)||(h>=17&&h<21));
-  e.innerHTML=x.err?esc(x.err):x.min==null?`${OLAC} found no route.`:`${OLAC}: ${x.min} min, checked ${esc(d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}.${peak?'':' Not peak time, so expect longer at rush hour.'}`}}
-$('cards').addEventListener('click',async e=>{const b=e.target.closest('[data-ola]');if(!b)return;const f=st.flats[b.dataset.ola],box=b.parentNode,cs=Object.entries(st.weights).filter(([k,w])=>w&&k!=='metro').sort((x,y)=>y[1]-x[1]).map(([k])=>k);
- b.disabled=true;b.textContent='Asking Ola Maps';
- const rs=await Promise.all(cs.map(async k=>{const key=k+id(f);if(olaP.has(key))return{k,l:olaP.get(key)};try{const r=await fetch(`/api/ola/nearby?cat=${k}&lat=${f.lat.toFixed(5)}&lon=${f.lon.toFixed(5)}`),j=await r.json();if(r.ok)olaP.set(key,j);return r.ok?{k,l:j}:{k,e:j.error}}catch{return{k,e:'Ola Maps did not answer.'}}}));
- box.innerHTML=`<p class="h" style="margin:0"><b>Nearby, from ${OLAC}</b><br>Not part of the score. Some entries are mislabelled, so check before relying on one.</p>`+rs.map(r=>`<div class="p"><b><span>${S.CATS[r.k].label}</span><span>${['bus','grocery','park'].includes(r.k)?'Nearest':'Popular'}</span></b><small>${r.e?esc(r.e):r.l.length?r.l.map(x=>esc(x.name)+(x.m==null?'':', '+(x.m<1000?Math.round(x.m)+' m':(x.m/1000).toFixed(1)+' km'))).join('<br>'):'None returned'}</small></div>`).join('')});
-$('flatl').onclick=e=>{const b=e.target.closest('.x');if(b){st.flats.splice(b.dataset.i,1);st.example=false;go()}};
-$('placel').onclick=e=>{const b=e.target.closest('.x');if(b){st.places.splice(b.dataset.i,1);st.example=false;go()}};
-$('placel').onchange=e=>{st.places[e.target.dataset.i].max=+e.target.value;go()};
-$('presets').onclick=e=>{const k=e.target.dataset.k;if(k){st.preset=k;st.weights={...PRE[k]};go()}};
-$('weights').onclick=e=>{const{k,v}=e.target.dataset;if(k){st.weights[k]=+v;st.preset='';go().then(()=>document.querySelector(`#weights [data-k=${k}][data-v="${v}"]`)?.focus())}};
-$('mode').innerHTML=Object.entries(S.MODES).filter(([k])=>k!=='metro').map(([k,m])=>`<option value="${k}">${m.label}</option>`).join('');
-$('mode').onchange=e=>{st.mode=e.target.value;go()};$('walk').onchange=e=>{st.walk=+e.target.value;go()};
-const kd=k=>{kind=k;$('kwork').setAttribute('aria-pressed',k==='work');$('kfriend').setAttribute('aria-pressed',k==='friend')};$('kwork').onclick=()=>kd('work');$('kfriend').onclick=()=>kd('friend');
-$('cards').onclick=e=>{const b=e.target.closest('[data-f]');if(b){(st.fb[b.dataset.f]||={}).v=b.dataset.v;save();for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b)}};
-$('cards').oninput=e=>{const k=e.target.dataset.n;if(k){(st.fb[k]||={}).n=e.target.value;save()}};
-$('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch{}st=blank();go()};
-form();
-if(window.L){map=L.map('map',{scrollWheelZoom:false}).setView([12.96,77.62],11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);layer=L.layerGroup().addTo(map);map.on('click',e=>addFlat({lat:e.latlng.lat,lon:e.latlng.lng,name:nearName({lat:e.latlng.lat,lon:e.latlng.lng})}))}else $('map').textContent='The map could not load. Results below still work.';
-Promise.all([fetch('blr.json').then(r=>r.json()),fetch('/api/ola/status').then(r=>r.json()).catch(()=>({}))]).then(([d,o])=>{D=d;olaOn=!!o.on;$('foot').innerHTML=`Places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, snapshot ${esc(d.asOf)}. Walks and peak travel times are estimates, not live data. Your answers stay in this browser, but address searches go to OpenStreetMap${olaOn?' (or Ola Maps if that fails)':''}, and flat, work and friend coordinates go to the public OSRM routing service${olaOn?' and Ola Maps':''}.`;finder('flatq','flatb','flats',addFlat);finder('placeq','placeb','places',addPlace);go()}).catch(()=>$('verdict').textContent='Bengaluru data did not load. Refresh to try again.');
-}</script></body></html>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="scoring.js"></script>
+<script type="module" src="js/main.js"></script>
+</body></html>

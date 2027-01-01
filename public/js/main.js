@@ -1,0 +1,60 @@
+// Starts the page, and rescores the flats whenever something changes.
+import { $, esc } from './helpers.js';
+import { st, app, save, setUpdate } from './state.js';
+import { placesData, olaStatus, roadDistances } from './api.js';
+import { drawForm, connectForm, connectSearch, addFlat } from './form.js';
+import { startMap, drawMap } from './map.js';
+import { showMessage, drawResults, connectCards } from './cards.js';
+import { placesForScore, showTimes, connectOla } from './ola.js';
+import { drawTest, connectTest } from './testing.js';
+const { scoreFlat } = window.Scoring;
+
+async function update() {
+  app.results = null;
+  save();
+  drawForm();
+  drawMap();
+  drawTest();
+  const run = ++app.run;
+  if (!st.flats.length) return showMessage('Add a flat to see what it is near.');
+
+  let roads = null;
+  if (st.places.length) {
+    $('verdict').textContent = 'Checking travel distances';
+    roads = await roadDistances(st.flats, st.places);
+  }
+  const olaPlaces = await Promise.all(st.flats.map(placesForScore));
+  if (run !== app.run) return; // something changed while we waited, so a newer update is running
+
+  // Flats that meet every need come first, then the highest score.
+  const results = st.flats
+    .map((f, i) => ({ f, i, ...scoreFlat(app.data, f, st, roads?.[i], olaPlaces[i]) }))
+    .sort((a, b) => !!a.fails.length - !!b.fails.length || b.score - a.score);
+  if (results[0].score === null) return showMessage('Choose what matters to get a score.');
+
+  app.results = results;
+  drawTest();
+  drawResults(results);
+  if (app.olaOn && st.places.length) showTimes(run);
+}
+
+function drawFooter() {
+  const ola = text => app.olaOn ? text : '';
+  $('foot').innerHTML = `Places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, snapshot ${esc(app.data.asOf)}. Walks and peak travel times are estimates, not live data. Your answers stay in this browser, but address searches go to OpenStreetMap${ola(' (or Ola Maps if that fails)')}, and flat, work and friend coordinates go to the public OSRM routing service${ola(' and Ola Maps')}.`;
+}
+
+setUpdate(update);
+connectForm();
+connectCards();
+connectOla();
+connectTest();
+drawForm();
+startMap(addFlat);
+
+Promise.all([placesData(), olaStatus()]).then(([data, status]) => {
+  app.data = data;
+  app.olaOn = !!status.on;
+  drawFooter();
+  connectSearch();
+  update();
+}).catch(() => { $('verdict').textContent = 'Bengaluru data did not load. Refresh to try again.'; });

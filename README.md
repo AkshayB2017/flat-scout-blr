@@ -30,8 +30,36 @@ In a bash shell, run `scripts/fetch.sh <group> https://overpass-api.de/api/inter
 
 ## Where things are
 
-- `server.js`: local server, address search, routing and Ola calls
-- `public/`: the page and the scoring (`scoring.js`)
+Front end, in `public/`. Refresh the page to see an edit.
+
+| To change | Edit |
+|---|---|
+| Page layout and fixed text | `index.html` |
+| Colours, spacing, fonts | `styles.css` |
+| Score rules, travel assumptions, when Ola's places are used | `scoring.js` |
+| Presets, example flats, limits on flats and places | `js/config.js` |
+| Questionnaire and search boxes | `js/form.js` |
+| Result cards and verdict | `js/cards.js` |
+| Map | `js/map.js` |
+| Ola times and places on the cards | `js/ola.js` |
+| Test sessions and the feedback file | `js/testing.js` |
+| Calls to the server | `js/api.js` |
+| What happens on each change, and in what order | `js/main.js` |
+| Saved choices | `js/state.js` |
+
+Back end, in `server/`. Restart with `npm start` to see an edit. `server.js` only starts it.
+
+| To change | Edit |
+|---|---|
+| Limits, service addresses, allowed sites | `config.js` |
+| Add or rename an address such as `/api/roads` | `app.js` |
+| What an address checks and returns | `routes/` |
+| How an outside service is called | `services/` |
+
+To swap a provider, change its file in `services/` and keep what it returns the same.
+
+Everything else:
+
 - `data/blr.json`: Bengaluru places snapshot, copied to `public/`
 - `test/`: checks
 - [PLAN.md](PLAN.md): feasibility, costs and MVP plan
