@@ -91,7 +91,7 @@ function draw(){if(!map)return;layer.clearLayers();const b=[];
 // Test mode (?test): the tester's own pick is locked in before any score is shown.
 // The export leaves out coordinates and the names of work and friends' places.
 const snap=()=>({weights:{...st.weights},preset:st.preset||'custom',walk:st.walk,mode:st.mode,flats:last.map((x,i)=>({name:x.f.name,rank:i+1,score:x.score,missed:x.fails.length,thinData:x.thin,
- trips:x.trips.map(t=>({kind:t.kind,min:t.min,max:t.max})),parts:x.parts.map(p=>({key:p.key,score:p.score,within:p.within}))}))});
+ trips:x.trips.map(t=>({kind:t.kind,min:t.min,max:t.max})),parts:x.parts.map(p=>({key:p.key,score:p.score,...(p.ola?{source:'ola'}:{within:p.within})}))}))});
 function testPanel(){const b=$('test'),t=st.t;if(!TEST)return;b.hidden=false;document.body.classList.toggle('blind',!t.first&&st.flats.length>0);
  const names=[...new Set(st.flats.map(f=>f.name))],opt=v=>'<option value="">Choose</option>'+names.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('');
  b.innerHTML='<h2>Test session</h2>'+(!t.first?`<p class="h">Add 2 to 4 flats, choose what matters nearby, then answer this before seeing any scores.</p>
@@ -116,8 +116,9 @@ $('test').onclick=e=>{const t=st.t,i=e.target.id;
 async function go(){last=null;save();form();draw();testPanel();const me=++run;
  if(!st.flats.length){$('verdict').textContent='Add a flat to see what it is near.';$('why').textContent='';$('cards').innerHTML='';return}
  let roads=null;if(st.places.length){$('verdict').textContent='Checking travel distances';try{const r=await fetch(`/api/roads?from=${st.flats.length}&pts=`+[...st.flats,...st.places].map(p=>p.lat.toFixed(5)+','+p.lon.toFixed(5)).join(';'));if(r.ok)roads=await r.json()}catch{}}
+ const extra=await Promise.all(st.flats.map(areaFill));
  if(me!==run)return;
- const res=st.flats.map((f,i)=>({f,i,...S.scoreFlat(D,f,st,roads?.[i])})).sort((a,b)=>!!a.fails.length-!!b.fails.length||b.score-a.score),A=res[0],B=res[1];
+ const res=st.flats.map((f,i)=>({f,i,...S.scoreFlat(D,f,st,roads?.[i],extra[i])})).sort((a,b)=>!!a.fails.length-!!b.fails.length||b.score-a.score),A=res[0],B=res[1];
  if(A.score===null){$('verdict').textContent='Choose what matters to get a score.';$('why').textContent='';$('cards').innerHTML='';return}
  last=res;testPanel();const clean=!A.fails.length;$('verdict').textContent=!clean?`None of these meets everything you need. ${A.f.name} comes closest.`:B&&!B.fails.length&&A.score-B.score<5?`${A.f.name} and ${B.f.name} are close to a tie.`:`${A.f.name} fits you best${B?' of these':''}.`;
  if(!clean&&res.length===1)$('verdict').textContent=`${A.f.name} misses something you need.`;
@@ -125,13 +126,18 @@ async function go(){last=null;save();form();draw();testPanel();const me=++run;
  if(B){const o=[...B.parts,...B.trips],df=items.map((x,i)=>({l:x.label,d:x.score-o[i].score})).sort((a,b)=>b.d-a.d),up=df[0],dn=df[df.length-1];w=(up.d>7?`Its biggest edge over ${B.f.name} is ${up.l}. `:'')+(dn.d<-7?`${B.f.name} does better on ${dn.l}.`:'')}
  $('why').textContent=w;
  $('cards').innerHTML=res.map(r=>{const f=r.f,fb=st.fb[id(f)]||{};return`<article class="c"><div><h3>${r.i+1}. ${esc(f.name)}</h3><span class="sc" title="Score out of 100">${r.score}</span></div>
- ${r.fails.map(x=>`<p class="fl">${esc(x)}</p>`).join('')}${r.thin?`<p class="warn">Only ${r.mapped} places are mapped within 1 km, so this score may be too low. Check in person.</p>`:''}
+ ${r.fails.map(x=>`<p class="fl">${esc(x)}</p>`).join('')}${r.thin?`<p class="warn">${r.ola?`OpenStreetMap has only ${r.mapped} places within 1 km, so parts marked Ola Maps use its places instead. Ola lists more, so this score may run high next to others.`:`Only ${r.mapped} places are mapped within 1 km, so this score may be too low. Check in person.`}</p>`:''}
  ${r.trips.map(t=>`<div class="p"><b><span>${esc(t.label)}</span><span>~${t.min} min</span></b><div class="bar"><i class="${t.score<40?'lo':''}" style="width:${t.score}%"></i></div><small>${t.road.toFixed(1)} km ${t.estimated?'(rough, routing was unavailable)':'by road'}, peak-hour estimate. ${t.border?`Borderline for your ${t.max} min limit. `:''}<a target="_blank" rel="noopener" href="${dir(f,t,'driving')}">Live traffic</a>${t.metro?`<br>Metro possible: ${esc(t.metro.board.name)} to ${esc(t.metro.alight.name)}. <a target="_blank" rel="noopener" href="${dir(f,t,'transit')}">Transit route</a>`:''}</small>${olaOn?`<small class="ola" data-trip="${r.i},${t.i}">Checking Ola Maps</small>`:''}</div>`).join('')}
- ${r.parts.slice().sort((a,b)=>b.weight-a.weight).map(p=>`<div class="p"><b><span>${p.label}${p.must?' (must)':''}</span><span>${p.within} in ${Math.round(p.limit)} min</span></b><div class="bar"><i class="${p.score<40?'lo':''}" style="width:${p.score}%"></i></div><small>${p.top.length?p.top.map(x=>`${esc(x.name)}, ${Math.max(1,Math.round(x.min))} min walk`).join('<br>'):p.nearest?`Nearest is about ${Math.max(1,Math.round(p.nearest.min))} min walk`:'None mapped nearby'}</small></div>`).join('')}
+ ${r.parts.slice().sort((a,b)=>b.weight-a.weight).map(p=>`<div class="p"><b><span>${p.label}${p.must?' (must)':''}</span><span>${p.within}${p.ola&&p.within>=45?'+':''} in ${Math.round(p.limit)} min</span></b><div class="bar"><i class="${p.score<40?'lo':''}" style="width:${p.score}%"></i></div><small>${p.top.length?p.top.map(x=>`${esc(x.name)}, ${Math.max(1,Math.round(x.min))} min walk`).join('<br>'):p.nearest?`Nearest is about ${Math.max(1,Math.round(p.nearest.min))} min walk`:'None mapped nearby'}${p.ola?`<br>From ${OLAC}`:''}</small></div>`).join('')}
  ${olaOn?`<div class="olap"><button class="b2" data-ola="${r.i}">Show nearby places from Ola Maps</button></div>`:''}<div class="fb"><p class="h">Would you live here?</p><div class="row">${['Yes','Maybe','No'].map(v=>`<button class="b2" data-f="${id(f)}" data-v="${v}" aria-pressed="${fb.v===v}">${v}</button>`).join('')}</div><input type="text" style="margin-top:8px" data-n="${id(f)}" value="${esc(fb.n||'')}" placeholder="What did the score miss?" aria-label="What did the score miss for ${esc(f.name)}"></div></article>`}).join('');if(olaOn&&st.places.length)olaTrips(me)}
-// Ola results sit beside the OpenStreetMap ones, always labelled, and never change the score.
+// Ola travel times and the places button never change the score. Only areaFill does, in thinly mapped areas.
 const OLAC='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Ola Maps</a>';
 // Answers are kept in this page's memory only, never saved. A travel time is reused for 15 minutes, then asked again on the next change.
+const olaA=new Map();
+async function areaFill(f){if(!olaOn||S.mapped(D,f)>=S.THIN)return null;const at=c=>id(f)+c,cs=S.OLA_CATS.filter(c=>st.weights[c]),need=cs.filter(c=>!olaA.has(at(c)));
+ if(need.length){const p=fetch(`/api/ola/area?lat=${f.lat.toFixed(5)}&lon=${f.lon.toFixed(5)}&cats=${need}`).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  for(const c of need)olaA.set(at(c),p.then(j=>{if(!j[c])olaA.delete(at(c));return j[c]}))}
+ return Object.fromEntries(await Promise.all(cs.map(async c=>[c,await olaA.get(at(c))])))}
 const olaT=new Map(),olaP=new Map(),FRESH=15*60e3,pair=(f,p)=>id(f)+'>'+id(p);
 const held=(f,p)=>{const x=olaT.get(pair(f,p));return x&&(x.wait||Date.now()-x.at<FRESH)?x:null};
 async function olaFetch(){const n=S.missing(st.flats,st.places,held);if(!n.flats.length)return;

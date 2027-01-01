@@ -30,3 +30,6 @@ test('address search uses OpenStreetMap, with Ola as backup when it fails or fin
  const r=await get(5191,'/api/geocode?q=tech');assert.equal(r.j[0].from,'OpenStreetMap');assert.equal(seen.length,n+1);
  assert.deepEqual((await get(5191,'/api/geocode?q=nothing')).j,ola);assert.deepEqual((await get(5191,'/api/geocode?q=broken')).j,ola);
  assert.ok(!seen.filter(u=>u.pathname==='/search').some(u=>u.search.includes(KEY)))});
+test('area lookup returns trusted categories, counts each one, and rejects others',async()=>{mode='ok';const n=seen.length,r=await get(5191,'/api/ola/area?lat=13.0358&lon=77.597&cats=food,cafe');assert.deepEqual(Object.keys(r.j).sort(),['cafe','food']);assert.deepEqual(r.j.food,[{name:'Cafe A',m:240}]);assert.equal(seen.length,n+2);
+ for(const c of['gym','metro','food,constructor',''])assert.equal((await get(5191,'/api/ola/area?lat=13.0358&lon=77.597&cats='+c)).s,400);mode='401';assert.equal((await get(5191,'/api/ola/area?lat=13.0358&lon=77.597&cats=food')).s,502);mode='ok'});
+test('the area list matches between page and server',()=>{const S=require('../public/scoring.js'),m=require('fs').readFileSync(path.join(__dirname,'../server.js'),'utf8').match(/const AREA=(\[[^\]]*\])/)[1];assert.deepEqual(JSON.parse(m.replace(/'/g,'"')),S.OLA_CATS)});

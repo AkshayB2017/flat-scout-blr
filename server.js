@@ -31,6 +31,7 @@ async function ola(p,q){const r=await fetch(OLA+p+'?'+new URLSearchParams({...q,
  if(!r.ok){const e=Error('ola');e.ola=r.status===401||r.status===403?'Ola rejected the API key.':r.status===429?'The Ola usage limit was reached.':'Ola Maps returned an error ('+r.status+').';throw e}return r.json()}
 // No metro here: Ola lists stations that are not open yet, such as HSR Layout on the Blue Line.
 const OLA_TYPES={bus:'bus_station',food:'restaurant',cafe:'cafe',grocery:'supermarket',shopping:'shopping_mall',nightlife:'bar',gym:'gym',park:'park',health:'hospital',school:'school'};
+const AREA=['bus','food','cafe','grocery','nightlife','health','school']; // used to fill in thinly mapped areas; same list as public/scoring.js
 const OLA_POPULAR=['food','cafe','nightlife','shopping','gym','health','school']; // nearest-first is full of mislabelled entries for these
 const num=v=>{const n=typeof v==='object'&&v?v.value:v;return n==null||n===''||!Number.isFinite(+n)?null:+n};
 const inBlr=(a,b)=>a>12.7&&a<13.3&&b>77.3&&b<77.95;
@@ -59,6 +60,13 @@ http.createServer(async(q,s)=>{const send=(c,o)=>{s.writeHead(c,{...HEAD,'Conten
    spend('trips',n*(pts.length-n));const s=l=>l.map(p=>p.join(',')).join('|'),j=await ola('/routing/v1/distanceMatrix',{origins:s(pts.slice(0,n)),destinations:s(pts.slice(n))});
    if(!Array.isArray(j.rows)||j.rows.length!==n)return send(502,{error:'Ola Maps sent an answer this app does not recognise.'});
    return send(200,j.rows.map(r=>pts.slice(n).map((_,i)=>{const e=r.elements?.[i],d=num(e?.duration);return d>0&&(!e.status||/^ok$/i.test(e.status))?Math.round(d/60):null})))}
+  if(u.pathname==='/api/ola/area'){const a=+u.searchParams.get('lat'),b=+u.searchParams.get('lon'),cs=[...new Set((u.searchParams.get('cats')||'').split(','))];
+   if(!inBlr(a,b)||cs.length>7||!cs.every(c=>AREA.includes(c)))return send(400,{error:'Bad request'});
+   spend('places',cs.length);const out={};let err;
+   await Promise.all(cs.map(async c=>{try{const l=(await ola('/places/v1/nearbysearch',{layers:'venue',types:OLA_TYPES[c],location:a+','+b,radius:c==='nightlife'?2500:1500,limit:50,rankBy:'distance'})).predictions;
+    if(!Array.isArray(l))throw Error('odd');const seen=new Set();
+    out[c]=l.map(x=>({name:x.structured_formatting?.main_text||x.description||'',m:num(x.distance_meters)})).filter(x=>{const k=x.name.toLowerCase();return x.name&&x.m!==null&&!seen.has(k)&&seen.add(k)})}catch(e){err=e}}));
+   if(err&&!Object.keys(out).length)throw err;return send(200,out)}
   if(u.pathname==='/api/ola/nearby'){const a=+u.searchParams.get('lat'),b=+u.searchParams.get('lon'),c=u.searchParams.get('cat'),t=Object.hasOwn(OLA_TYPES,c||'')&&OLA_TYPES[c];
    if(!t||!inBlr(a,b))return send(400,{error:'Bad request'});
    spend('places',1);const j=await ola('/places/v1/nearbysearch',{layers:'venue',types:t,location:a+','+b,radius:1500,limit:12,rankBy:OLA_POPULAR.includes(c)?'popular':'distance'}),l=j.predictions||j.results;

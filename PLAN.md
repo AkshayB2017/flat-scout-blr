@@ -48,7 +48,9 @@ Yes. Google has separate, cheaper [India pricing](https://developers.google.com/
 
 ### How the two are combined
 
-OpenStreetMap does the scoring. Ola Maps adds a traffic-aware time under each trip and, on request, a separate list of nearby places. Both are labelled "Ola Maps", are fetched live, are never saved, and do not change the score.
+OpenStreetMap does the scoring where it has at least 100 places within 1 km. Below that, which is 54 of 97 suburbs, Ola Maps supplies food, cafes, groceries, bars, buses, health and schools for the score too. Metro, shopping, gyms and parks stay on OpenStreetMap because Ola's lists for them include unopened stations or mislabelled entries. Ola lists more places, so scores in those areas may run high next to others.
+
+Everywhere, Ola Maps also adds a traffic-aware time under each trip and, on request, a separate list of nearby places. Both are labelled "Ola Maps", are fetched live, and do not change the score. Feedback files leave out Ola's place counts and travel times.
 
 The score stays on the fixed peak-hour estimate on purpose: Ola reports traffic at that moment, so the same flat would otherwise score differently at 9 am and 9 pm.
 

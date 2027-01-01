@@ -16,3 +16,8 @@ test('only missing travel times are requested',()=>{const have=new Set(['a1','b1
  assert.deepEqual(S.missing(['a','b','c'],['1'],h),{flats:['c'],places:['1']});
  assert.deepEqual(S.missing(['a','b'],['1','2'],h),{flats:['a','b'],places:['2']});
  assert.deepEqual(S.missing(['a'],[],h),{flats:[],places:[]})});
+test('thin areas use Ola places for trusted categories only, and well-mapped areas never do',()=>{const x={food:Array.from({length:30},(_,i)=>({name:'F'+i,m:200})),gym:[{name:'Coaching',m:5}],metro:[{name:'Not open',m:50}]},w=prefs({food:2,gym:2,metro:2}),part=(r,k)=>r.parts.find(p=>p.key===k);
+ const a=S.scoreFlat(data,P.Hebbal,w,null,x),b=S.scoreFlat(data,P.Hebbal,w);assert.equal(part(a,'food').within,30);assert.ok(part(a,'food').ola&&a.ola);
+ for(const k of['gym','metro'])assert.deepEqual(part(a,k),part(b,k));
+ assert.deepEqual(S.scoreFlat(data,P.Indiranagar,w,null,x),S.scoreFlat(data,P.Indiranagar,w));
+ assert.deepEqual(S.scoreFlat(data,P.Hebbal,w,null,{food:undefined}),b)});

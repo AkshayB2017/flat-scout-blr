@@ -26,11 +26,17 @@ function scoreCat(key,list,walk){const c=CATS[key],lim=walk*(c.stretch||1),withi
 const tripMin=(roadKm,mode)=>Math.round(roadKm*MODES[mode].perKm+MODES[mode].fixed);
 const tripScore=(min,max)=>Math.round(clamp(1-(min-max*.7)/(max*.9))*100);
 function metroLink(data,a,b){const s=near(data,['metro'],a)[0],e=near(data,['metro'],b)[0];if(!s||!e||s.name===e.name)return null;return s.km<=2&&e.km<=2?{board:s,alight:e}:null}
+// Below THIN mapped places within 1 km, these categories use Ola's list instead when it is available.
+// Metro, shopping, gyms and parks always stay on OpenStreetMap: Ola's lists for them include unopened stations and mislabelled entries.
+const THIN=100,OLA_CATS=['bus','food','cafe','grocery','nightlife','health','school'];
+function mapped(data,p){let n=0;for(const l of Object.values(data.cats))for(const q of l)if(km(p.lat,p.lon,q[0],q[1])<1)n++;return n}
+/* extra: {cat:[{name,m}]} from Ola, used only where the area is thinly mapped. */
 /* prefs: {walk, weights:{cat:0..3}, places:[{label,lat,lon,max,kind,weight}], mode}. roads: km per place, same order. */
-function scoreFlat(data,flat,prefs,roads){
- const parts=[],fails=[];
- for(const[k,w]of Object.entries(prefs.weights)){if(!w)continue;const r=scoreCat(k,near(data,CATS[k].from,flat),prefs.walk);
-  parts.push({key:k,label:CATS[k].label,weight:w===3?4:w,must:w===3,...r});
+function scoreFlat(data,flat,prefs,roads,extra){
+ const parts=[],fails=[],count=mapped(data,flat),thin=count<THIN;
+ for(const[k,w]of Object.entries(prefs.weights)){if(!w)continue;const ola=thin&&OLA_CATS.includes(k)&&extra?.[k]?.length?extra[k].filter(x=>x.m!=null).map(x=>({name:x.name,km:x.m/1000,min:walkMin(x.m/1000)})).sort((a,b)=>a.km-b.km):null;
+  const r=scoreCat(k,ola?.length?ola:near(data,CATS[k].from,flat),prefs.walk);
+  parts.push({key:k,label:CATS[k].label,weight:w===3?4:w,must:w===3,ola:!!ola?.length,...r});
   if(w===3&&!r.within)fails.push(`No ${CATS[k].label.toLowerCase()} mapped within a ${Math.round(r.limit)} min walk`)}
  const trips=prefs.places.map((p,i)=>{const straight=km(flat.lat,flat.lon,p.lat,p.lon),est=roads?.[i]==null,road=est?straight*1.45:roads[i];
   const min=tripMin(road,prefs.mode),t={...p,i,road,min,estimated:est,score:tripScore(min,p.max),metro:metroLink(data,flat,p)};
@@ -38,10 +44,9 @@ function scoreFlat(data,flat,prefs,roads){
   if(p.kind==='work'&&min>p.max*1.15)fails.push(`${p.label}: about ${min} min at peak, over your ${p.max} min limit`);return t});
  let sum=0,tot=0;for(const p of parts){sum+=p.score*p.weight;tot+=p.weight}
  for(const t of trips){const w=t.kind==='work'?5:2;sum+=t.score*w;tot+=w}
- const all=Object.keys(data.cats);let mapped=0;for(const c of all)for(const q of data.cats[c])if(km(flat.lat,flat.lon,q[0],q[1])<1)mapped++;
- return{score:tot?Math.round(sum/tot):null,parts,trips,fails,mapped,thin:mapped<90}}
+ return{score:tot?Math.round(sum/tot):null,parts,trips,fails,mapped:count,thin,ola:parts.some(p=>p.ola)}}
 // Which flats and places still need a travel time. have(flat,place) says whether a recent answer is already held.
 function missing(flats,places,have){const f=flats.filter(a=>places.some(p=>!have(a,p)));return{flats:f,places:places.filter(p=>f.some(a=>!have(a,p)))}}
-root.Scoring={missing,CATS,MODES,km,walkMin,near,scoreCat,tripMin,tripScore,scoreFlat};
+root.Scoring={missing,mapped,THIN,OLA_CATS,CATS,MODES,km,walkMin,near,scoreCat,tripMin,tripScore,scoreFlat};
 if(typeof module!=='undefined')module.exports=root.Scoring;
 })(typeof window!=='undefined'?window:globalThis);
