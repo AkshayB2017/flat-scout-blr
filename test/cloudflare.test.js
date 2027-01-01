@@ -56,6 +56,7 @@ test('pages and data files are served with the security headers', { skip }, asyn
     assert.ok(r.text.includes(words), address);
     assert.ok(r.headers.get('content-security-policy')?.includes("default-src 'self'"), address);
   }
+  assert.equal((await get('/roads/12.91162%2C77.63886.json')).status, 200); // the way js/api.js asks, without a redirect
   const missing = await get('/nothing-here');
   assert.equal(missing.status, 404);
   assert.ok(missing.text.includes('Page not found'));

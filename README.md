@@ -87,17 +87,16 @@ Everything else:
 
 The free service sleeps after 15 minutes without visitors, and the next visit takes about a minute to wake it.
 
-### Cloudflare instead
+### Cloudflare
 
-The same app also runs on Cloudflare's free Workers plan, which does not sleep. It is ready but not in use yet. `wrangler.jsonc` has the settings. To move:
+The same app runs on Cloudflare's free Workers plan, which does not sleep: https://neighbourhoodanalyzer.neighbourhood-analyzer.workers.dev. `wrangler.jsonc` has the settings. Pushing to GitHub does not update it. To publish:
 
-1. Create a free Cloudflare account, then run `npm install` and `npx wrangler login`.
-2. Run `npx wrangler deploy`. It prints the new web address.
-3. Run `npx wrangler secret put OLA_MAPS_API_KEY` and paste your key when asked.
-4. Put the new address in the link preview lines of `public/index.html`, change Render to Cloudflare in `public/privacy.html`, and deploy again.
-5. Check that address search works there. OpenStreetMap's free search may treat requests from a large shared host differently.
+1. Run `npm install` and `npx wrangler login` once.
+2. Run `npm test`, then `npx wrangler deploy`.
 
-Both hosts use the same Ola allowance but count it separately, so turn Render off soon after moving.
+The Ola key is stored on Cloudflare. To set or change it, run `npx wrangler secret put OLA_MAPS_API_KEY` and paste it when asked. For your own copy, change the name in `wrangler.jsonc` and the web address in the link preview lines of `public/index.html`.
+
+Render and Cloudflare share one Ola allowance but count it separately, so do not run both for long.
 
 ### Limits
 
