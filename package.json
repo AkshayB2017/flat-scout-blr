@@ -7,9 +7,13 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/scoring.test.js test/ola.test.js test/page.test.js test/stored.test.js test/compare.test.js",
+    "test": "node --test test/scoring.test.js test/ola.test.js test/page.test.js test/stored.test.js test/compare.test.js test/cloudflare.test.js",
+    "cloudflare": "wrangler dev",
     "feedback": "node scripts/summarise.js",
     "data": "node scripts/build-data.js && node scripts/build-roads.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
 }

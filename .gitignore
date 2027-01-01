@@ -5,3 +5,5 @@ node_modules/
 feedback/*
 !feedback/.gitkeep
 data/raw/
+.dev.vars*
+.wrangler/

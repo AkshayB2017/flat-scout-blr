@@ -1,0 +1,19 @@
+// Cloudflare Workers settings. The Ola key is never written here: add it with "npx wrangler secret put OLA_MAPS_API_KEY".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "neighbourhoodanalyzer",
+  "main": "server/cloudflare.mjs",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  },
+  "durable_objects": { "bindings": [{ "name": "API", "class_name": "Api" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Api"] }],
+  "send_metrics": false,
+  // Keep no request logs, because addresses contain people's locations.
+  "observability": { "enabled": false }
+}

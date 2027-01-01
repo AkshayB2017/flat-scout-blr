@@ -49,7 +49,7 @@ async function update() {
 
 function drawFooter() {
   const ola = text => app.olaOn ? text : '';
-  $('foot').innerHTML = `Places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, snapshot ${esc(app.data.asOf)}. Walks and peak travel times are estimates, not live data. Your answers stay in this browser, but address searches go to OpenStreetMap${ola(' (or Ola Maps if that fails)')}, and exact addresses go to the public OSRM routing service for distances.${ola(' Flat, work and friend locations go to Ola Maps for live times.')}`;
+  $('foot').innerHTML = `Places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, snapshot ${esc(app.data.asOf)}. Walks and peak travel times are estimates, not live data. Your answers stay in this browser, but address searches go to OpenStreetMap${ola(' (or Ola Maps if that fails)')}, and exact addresses go to the public OSRM routing service for distances.${ola(' Flat, work and friend locations go to Ola Maps for live times.')} <a href="/privacy">More on privacy</a>.`;
 }
 
 setUpdate(update);

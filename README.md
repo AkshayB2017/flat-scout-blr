@@ -16,13 +16,14 @@ Then open http://localhost:5178. It runs on your own computer only.
 
 | Command | What it does |
 |---|---|
-| `npm test` | Runs the checks |
+| `npm test` | Runs the checks. Run `npm install` once first to include the Cloudflare ones |
+| `npm run cloudflare` | Runs the Cloudflare version on your computer, after `npm install`. On Windows, keep the project in a folder with a short path |
 | `npm run feedback` | Summarises user test files in `feedback/` |
 | `npm run data` | Rebuilds the places file from downloaded map data |
 
 ## Ola Maps (optional)
 
-Adds travel times with current traffic and popular places nearby. Copy `.env.example` to `.env` and put your key there. `.env` is ignored by git, so never commit a key. Without one, the app runs on OpenStreetMap alone.
+Adds travel times with current traffic and popular places nearby. Copy `.env.example` to `.env` and put your key there, then restart the app. `.env` is ignored by git, so never commit a key. Without one, the app runs on OpenStreetMap alone.
 
 ## Refresh the map data
 
@@ -34,7 +35,9 @@ Front end, in `public/`. Refresh the page to see an edit.
 
 | To change | Edit |
 |---|---|
-| Page layout and fixed text | `index.html` |
+| Page layout and fixed text, link preview | `index.html` |
+| About, privacy, contact and "not found" pages | `about.html`, `privacy.html`, `contact.html`, `404.html` |
+| Icon and link picture | `icon.svg`, `icon-180.png`, `preview.png` (made from `scripts/preview-image.html`) |
 | Colours, spacing, fonts | `styles.css` |
 | Score rules, travel assumptions, when Ola's places are used | `scoring.js` |
 | Presets, example flats, limits on flats and places | `js/config.js` |
@@ -56,8 +59,9 @@ Back end, in `server/`. Restart with `npm start` to see an edit. `server.js` onl
 
 | To change | Edit |
 |---|---|
-| Limits, service addresses, allowed sites | `config.js` |
-| Add or rename an address such as `/api/roads` | `app.js` |
+| Limits, service addresses, allowed sites | `config.js`. Copy any change to allowed sites into `public/_headers` |
+| Add or rename an address such as `/api/roads` | `api.js` |
+| How each host runs it | `app.js` and `static.js` (Render and your computer), `cloudflare.mjs` (Cloudflare) |
 | What an address checks and returns | `routes/` |
 | How an outside service is called | `services/` |
 
@@ -83,7 +87,21 @@ Everything else:
 
 The free service sleeps after 15 minutes without visitors, and the next visit takes about a minute to wake it.
 
-Built-in limits, changed with environment variables: 60 API calls a minute per visitor (`RATE_PER_MIN`), and 3,000 Ola travel-time pairs and 3,000 Ola place searches a day for everyone together (`OLA_PER_DAY`). The counters restart when the server does, so check usage in the Ola console too.
+### Cloudflare instead
+
+The same app also runs on Cloudflare's free Workers plan, which does not sleep. It is ready but not in use yet. `wrangler.jsonc` has the settings. To move:
+
+1. Create a free Cloudflare account, then run `npm install` and `npx wrangler login`.
+2. Run `npx wrangler deploy`. It prints the new web address.
+3. Run `npx wrangler secret put OLA_MAPS_API_KEY` and paste your key when asked.
+4. Put the new address in the link preview lines of `public/index.html`, change Render to Cloudflare in `public/privacy.html`, and deploy again.
+5. Check that address search works there. OpenStreetMap's free search may treat requests from a large shared host differently.
+
+Both hosts use the same Ola allowance but count it separately, so turn Render off soon after moving.
+
+### Limits
+
+Built-in limits, changed with environment variables: 60 API calls a minute per visitor (`RATE_PER_MIN`), and 3,000 Ola travel-time pairs and 3,000 Ola place searches a day for everyone together (`OLA_PER_DAY`). On Render the counters restart when the server does, so check usage in the Ola console too.
 
 **Small audiences only.** Address search, routing and map tiles use free public servers meant for light, non-commercial use. Replace them before promoting the site or charging for it.
 

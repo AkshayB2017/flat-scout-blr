@@ -148,6 +148,15 @@ details.p[open] { padding-bottom: 10px; }
 #jump { display: none; }
 
 footer { padding: 16px max(3vw, 16px) 30px; border-top: 1px solid var(--line); color: var(--mut); font-size: 15px; }
+footer p { margin: 0 0 6px; }
+footer nav { display: flex; gap: 20px; }
+footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* About, privacy, contact and "not found" pages */
+.home { font-size: 27px; line-height: 1.2; font-weight: 800; text-decoration: none; }
+main.text { display: block; max-width: 720px; padding: 24px max(3vw, 16px) 40px; overflow-wrap: break-word; }
+.text ul { list-style: disc; padding-left: 22px; }
+.text li { margin: 6px 0; }
 
 /* Test mode. "blind" hides every score until the tester has picked. */
 #test { background: var(--pale); padding: 16px; border-radius: 12px; margin-bottom: 20px; scroll-margin-top: 12px; }

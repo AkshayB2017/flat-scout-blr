@@ -1,21 +1,11 @@
 // Every back-end setting in one place.
-const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..');
 
-// The Ola key stays on this server: it is never sent to the page or logged.
-// It comes from the environment (hosting) or the .env file (your computer), and is optional.
-function olaKey() {
-  if (process.env.OLA_MAPS_API_KEY !== undefined) return process.env.OLA_MAPS_API_KEY.trim();
-  try {
-    const env = fs.readFileSync(path.join(ROOT, '.env'), 'utf8');
-    return (env.match(/^\s*OLA_MAPS_API_KEY\s*=\s*["']?([^"'\s#]*)/m) || [])[1] || '';
-  } catch { return ''; }
-}
+// The Ola key stays on the server: it is never sent to the page or logged. It is optional.
+const olaKey = () => (process.env.OLA_MAPS_API_KEY || '').trim();
 
 module.exports = {
   PORT: process.env.PORT || 5178,
   HOST: process.env.HOST || '127.0.0.1', // this computer only, unless hosting sets 0.0.0.0
-  PUBLIC_DIR: path.join(ROOT, 'public'),
   USER_AGENT: 'NeighbourhoodAnalyzer/1.0',
 
   // Limits. Per visitor: API calls a minute. Per day, everyone together: Ola travel-time pairs, place searches
