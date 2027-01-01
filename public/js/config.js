@@ -17,13 +17,13 @@ export const PRESETS = {
 export const example = () => ({
   example: true,
   flats: [
-    { name: 'HSR Layout', lat: 12.91162, lon: 77.63886 },
-    { name: 'Indiranagar', lat: 12.97329, lon: 77.64047 },
-    { name: 'Marathahalli', lat: 12.95526, lon: 77.69842 },
+    { name: 'HSR Layout', lat: 12.91162, lon: 77.63886, example: true },
+    { name: 'Indiranagar', lat: 12.97329, lon: 77.64047, example: true },
+    { name: 'Marathahalli', lat: 12.95526, lon: 77.69842, example: true },
   ],
   places: [
-    { label: 'Work: Bellandur', lat: 12.92921, lon: 77.67704, max: 45, kind: 'work' },
-    { label: 'Friend: Jayanagar', lat: 12.92927, lon: 77.58242, max: 60, kind: 'friend' },
+    { label: 'Work: Bellandur', lat: 12.92921, lon: 77.67704, max: 45, kind: 'work', example: true },
+    { label: 'Friend: Jayanagar', lat: 12.92927, lon: 77.58242, max: 60, kind: 'friend', example: true },
   ],
   mode: 'car',
   walk: 15,
@@ -31,3 +31,6 @@ export const example = () => ({
   weights: { ...PRESETS['Going out often'] },
   fb: {},
 });
+
+// Trips between an example flat and an example place never ask Ola, so that opening the page uses none of its free calls.
+export const exampleTrip = (flat, place) => !!(flat.example && place.example);

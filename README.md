@@ -96,11 +96,11 @@ The same app runs on Cloudflare's free Workers plan, which does not sleep: https
 
 The Ola key is stored on Cloudflare. To set or change it, run `npx wrangler secret put OLA_MAPS_API_KEY` and paste it when asked. For your own copy, change the name in `wrangler.jsonc` and the web address in the link preview lines of `public/index.html`.
 
-Render and Cloudflare share one Ola allowance but count it separately, so together they can use twice the daily limit below.
+Render and Cloudflare share one Ola allowance but count it separately, so the daily limit below is half of what the free allowance covers.
 
 ### Limits
 
-Built-in limits, changed with environment variables: 60 API calls a minute per visitor (`RATE_PER_MIN`), and 3,000 Ola travel-time pairs and 3,000 Ola place searches a day for everyone together (`OLA_PER_DAY`). On Render the counters restart when the server does, so check usage in the Ola console too.
+Built-in limits, changed with environment variables: 60 API calls a minute per visitor (`RATE_PER_MIN`), and 1,500 Ola travel-time pairs and 1,500 Ola place searches a day for everyone together (`OLA_PER_DAY`). On Render the counters restart when the server does, so check usage in the Ola console too.
 
 **Small audiences only.** Address search, routing and map tiles use free public servers meant for light, non-commercial use. Replace them before promoting the site or charging for it.
 

@@ -2,6 +2,7 @@
 import { $, esc, OLA_CREDIT } from './helpers.js';
 import { st, app, save } from './state.js';
 import { id } from './location.js';
+import { exampleTrip } from './config.js';
 import { dot } from './flats.js';
 import { icon } from './icons.js';
 import { placeNames } from './api.js';
@@ -55,7 +56,7 @@ function trip(r, t) {
   const limit = overLimit(t) ? `, over your ${t.max} min limit` : t.border ? `, borderline for your ${t.max} min limit` : '';
   return `<div class="p"><b>${icon(t.kind)} ${t.kind === 'work' ? 'Work' : 'Friend'}, ${esc(placeName(t.label))}</b>
     <div class="val"><span>Rush hour (estimate)</span><span class="${overLimit(t) ? 'bad' : ''}">~${t.min} min</span></div>
-    ${app.olaOn ? `<div class="val"><span>Right now (${OLA_CREDIT})</span><span data-trip="${r.i},${t.i}">Checking</span></div>` : ''}
+    ${app.olaOn ? `<div class="val"><span>Right now (${OLA_CREDIT})</span>${exampleTrip(r.f, st.places[t.i]) ? '<span>Not checked for examples</span>' : `<span data-trip="${r.i},${t.i}">Checking</span>`}</div>` : ''}
     <small>${t.road.toFixed(1)} km ${t.estimated ? '(rough, routing was unavailable)' : 'by road'}${limit}.${t.metro ? ` Metro possible: ${esc(t.metro.board.name)} to ${esc(t.metro.alight.name)}.` : ''}</small>
     ${app.olaOn ? '<small data-checked></small>' : ''}
     <div class="links">${directions(r.f, t, 'driving', 'Live traffic')}${t.metro ? directions(r.f, t, 'transit', 'Transit route') : ''}</div></div>`;

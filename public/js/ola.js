@@ -4,6 +4,7 @@
 import { $, esc, OLA_CREDIT } from './helpers.js';
 import { st, app } from './state.js';
 import { id } from './location.js';
+import { exampleTrip } from './config.js';
 import { olaArea, olaTrips, olaNearby } from './api.js';
 const { CATS, OLA_CATS, THIN, mapped, missing } = window.Scoring;
 
@@ -29,11 +30,12 @@ const times = new Map(); // flat > place -> {wait} while asking, then {at, min} 
 const pair = (flat, place) => id(flat) + '>' + id(place);
 
 function held(flat, place) {
+  if (exampleTrip(flat, place)) return true;
   const x = times.get(pair(flat, place));
   return x && (x.wait || Date.now() - x.at < REUSE_MS) ? x : null;
 }
 
-// Asks only for the pairs we do not already hold.
+// Asks only for the pairs we do not already hold, and never for the example's own trips.
 async function fetchTimes() {
   const need = missing(st.flats, st.places, held);
   if (!need.flats.length) return;

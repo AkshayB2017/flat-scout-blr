@@ -9,9 +9,10 @@ module.exports = {
   USER_AGENT: 'NeighbourhoodAnalyzer/1.0',
 
   // Limits. Per visitor: API calls a minute. Per day, everyone together: Ola travel-time pairs, place searches
-  // and address searches, set so a full month stays under Ola's 100,000 free calls for each.
+  // and address searches, set so that two sites (Render and Cloudflare)
+  // running all month stay under Ola's 100,000 free calls for each.
   REQUESTS_PER_MINUTE: +process.env.RATE_PER_MIN || 60,
-  OLA_PER_DAY: +process.env.OLA_PER_DAY || 3000,
+  OLA_PER_DAY: +process.env.OLA_PER_DAY || 1500,
   TRUST_PROXY: !!process.env.TRUST_PROXY,
 
   // Outside services. Tests point some of these at a stand-in.

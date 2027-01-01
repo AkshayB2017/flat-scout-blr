@@ -66,6 +66,25 @@ test('the example needs no road or Ola place search', async () => {
   assert.equal(asked.length, 0);
 });
 
+test('the example asks Ola for no travel times, but the same suburbs chosen by a visitor do', async () => {
+  const config = await load(read('public/js/config.js')), calls = [];
+  globalThis.document = { querySelectorAll: () => [] };
+  globalThis.testOla = { st: config.example(), app: { run: 1 }, exampleTrip: config.exampleTrip, id: key, olaTrips: async (f, p) => { calls.push([f.length, p.length]); return { minutes: f.map(() => p.map(() => 20)) }; } };
+  const ola = await load(read('public/js/ola.js').replace(/^import .*$/gm, '').replace('const { CATS', 'const { st, app, exampleTrip, id, olaTrips } = globalThis.testOla;\nconst { CATS'));
+  const { st } = globalThis.testOla;
+  await ola.showTimes(1);
+  st.flats.pop(); // removing an example leaves the others as examples
+  await ola.showTimes(1);
+  assert.deepEqual(calls, []);
+  st.flats.push({ name: 'Mine', ...PIN });
+  await ola.showTimes(1);
+  assert.deepEqual(calls, [[1, 2]]); // only the new flat
+  st.flats = [{ name: 'HSR Layout', ...HSR }];
+  st.places = [{ label: 'Work: Bellandur', ...BELLANDUR }];
+  await ola.showTimes(1);
+  assert.deepEqual(calls, [[1, 2], [1, 1]]);
+});
+
 test('only unknown distances are asked for, once', async () => {
   const stored = (f, p) => row(f).metres[ends.findIndex(e => key(e) === key(p))] / 1000;
   assert.deepEqual(await R.roadKm(places, [HSR], [BELLANDUR, JAYANAGAR]), [[stored(HSR, BELLANDUR), stored(HSR, JAYANAGAR)]]);

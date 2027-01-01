@@ -15,7 +15,10 @@ function load() {
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
   const s = saved && saved.weights ? saved : TEST ? blank() : example();
   if (TEST) s.t ||= {};
-  if (s.example) s.flats = example().flats; // show the current example to returning visitors too
+  if (s.example) { // show the current example to returning visitors too, keeping any trip limits they changed
+    s.flats = example().flats;
+    for (const p of s.places) p.example = true;
+  }
   return s;
 }
 
