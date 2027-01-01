@@ -22,6 +22,7 @@ function load() {
 // Saved choices: flats, places, weights, mode, walk, preset, fb (verdict on each flat) and t (test answers).
 export let st = load();
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+export const restore = old => { st = old; }; // for Undo
 export const startOver = () => { st = blank(); };
 export const forget = () => { try { localStorage.removeItem(KEY); } catch {} startOver(); };
 

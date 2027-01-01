@@ -5,20 +5,51 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="styles.css">
 </head><body>
-<header><h1>Flat scout Bengaluru</h1><p>Tell it how you live, add the flats you are considering, and see what each one is really near.</p></header>
-<main><section id="form">
-<h2>Flats to compare</h2><p class="h" id="exnote">Showing an example. Remove these and add your own, up to 4.</p>
-<div class="add"><input type="text" id="flatq" placeholder="Area, building or Google Maps link" aria-label="Flat location"><button id="flatb">Add</button></div><div class="sug" id="flats"></div><ul id="flatl"></ul><p class="h">You can also click the map to add a flat.</p>
-<h2>Where you go often</h2><p class="h">Work or college first, then friends and family. An area name is enough.</p>
-<div class="row" style="margin-bottom:8px"><button class="b2" id="kwork" aria-pressed="true">Work</button><button class="b2" id="kfriend" aria-pressed="false">Friend or family</button></div>
-<div class="add"><input type="text" id="placeq" placeholder="Office, tech park or area" aria-label="Place you go often"><button id="placeb">Add</button></div><div class="sug" id="places"></div><ul id="placel"></ul>
-<label for="mode">How you usually travel</label><select id="mode"></select>
-<h2>What matters nearby</h2><p class="h">Start from the closest match, then adjust.</p><div class="row" id="presets"></div>
-<label for="walk" style="display:block;margin-top:12px">Longest walk you are happy with</label><select id="walk"><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select>
-<div id="weights" style="margin-top:8px"></div>
-<p style="margin-top:20px"><button class="b2" id="reset">Clear everything saved on this device</button></p>
-</section><section><div id="map"></div><div id="out"><div id="test" hidden></div><p id="verdict" aria-live="polite">Loading Bengaluru data</p><p class="h" id="why"></p><div id="cards"></div></div></section></main>
+<header><h1>Flat scout Bengaluru</h1><p>Compare flats by what they are really near.</p></header>
+<main>
+<section id="form">
+  <h2>Flats to compare</h2>
+  <p class="h" id="exnote"></p>
+  <div class="add"><input type="text" id="flatq" placeholder="Area, building or Google Maps link" aria-label="Flat location"><button id="flatb">Add</button></div>
+  <div class="sug" id="flats"></div>
+  <ul id="flatl"></ul>
+  <p class="h">You can also tap the map to add a flat.</p>
+
+  <h2>Where you go often</h2>
+  <p class="h">Work or college first, then friends and family.</p>
+  <div class="row kinds"><button class="b2" id="kwork" aria-pressed="true">Work</button><button class="b2" id="kfriend" aria-pressed="false">Friend or family</button></div>
+  <div class="add"><input type="text" id="placeq" placeholder="Office, tech park or area" aria-label="Place you go often"><button id="placeb">Add</button></div>
+  <div class="sug" id="places"></div>
+  <ul id="placel"></ul>
+  <label for="mode">How you usually travel</label>
+  <select id="mode"></select>
+
+  <h2>What matters nearby</h2>
+  <p class="h">Start from the closest match, then adjust.</p>
+  <div class="row" id="presets"></div>
+  <p class="h" id="needs"></p>
+  <details id="adjust"><summary>Adjust what matters</summary>
+    <label for="walk">Longest walk you are happy with</label>
+    <select id="walk"><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select>
+    <div id="weights"></div>
+  </details>
+  <p class="clear"><button class="b2" id="reset">Clear everything saved on this device</button></p>
+</section>
+<section id="out">
+  <div id="test" hidden></div>
+  <div id="answer">
+    <p id="verdict" aria-live="polite">Loading Bengaluru data</p>
+    <p class="h" id="why"></p>
+    <div id="summaries"></div>
+    <div id="compare"></div>
+  </div>
+  <div id="map"></div>
+  <div id="cards"></div>
+</section>
+</main>
 <footer id="foot"></footer>
+<div id="toast" role="status"></div>
+<button id="jump" hidden></button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="scoring.js"></script>
 <script type="module" src="js/main.js"></script>

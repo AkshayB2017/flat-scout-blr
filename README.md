@@ -39,9 +39,13 @@ Front end, in `public/`. Refresh the page to see an edit.
 | Score rules, travel assumptions, when Ola's places are used | `scoring.js` |
 | Presets, example flats, limits on flats and places | `js/config.js` |
 | Questionnaire and search boxes | `js/form.js` |
-| Result cards and verdict | `js/cards.js` |
+| Verdict, flat summaries, comparison table, phone bar | `js/results.js` |
+| Full details of each flat | `js/cards.js` |
+| What the table highlights, strengths and weaknesses, pin letters | `js/compare.js` |
+| Icons, and the Undo message | `js/icons.js`, `js/toast.js` |
+| Each flat's letter and colour | `js/flats.js` |
 | Map | `js/map.js` |
-| Ola times and places on the cards | `js/ola.js` |
+| Ola times and places in the details | `js/ola.js` |
 | Test sessions and the feedback file | `js/testing.js` |
 | Calls to the server | `js/api.js` |
 | What happens on each change, and in what order | `js/main.js` |

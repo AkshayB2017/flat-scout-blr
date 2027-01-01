@@ -4,17 +4,23 @@ import { st, app, save, setUpdate } from './state.js';
 import { placesData, olaStatus, roadDistances } from './api.js';
 import { drawForm, connectForm, connectSearch, addFlat } from './form.js';
 import { startMap, drawMap } from './map.js';
-import { showMessage, drawResults, connectCards } from './cards.js';
+import { showMessage, drawAnswer, drawBar, points, connectResults } from './results.js';
+import { drawCards, openCard, connectCards } from './cards.js';
+import { giveColours } from './flats.js';
+import { hideToast } from './toast.js';
 import { placesForScore, showTimes, connectOla } from './ola.js';
 import { drawTest, connectTest } from './testing.js';
 const { scoreFlat } = window.Scoring;
 
 async function update() {
   app.results = null;
+  hideToast();
+  giveColours();
   save();
   drawForm();
   drawMap();
   drawTest();
+  drawBar();
   const run = ++app.run;
   if (!st.flats.length) return showMessage('Add a flat to see what it is near.');
 
@@ -34,7 +40,8 @@ async function update() {
 
   app.results = results;
   drawTest();
-  drawResults(results);
+  drawAnswer(results);
+  drawCards(results, points);
   if (app.olaOn && st.places.length) showTimes(run);
 }
 
@@ -46,10 +53,12 @@ function drawFooter() {
 setUpdate(update);
 connectForm();
 connectCards();
+connectResults();
 connectOla();
 connectTest();
+giveColours();
 drawForm();
-startMap(addFlat);
+startMap(addFlat, openCard);
 
 Promise.all([placesData(), olaStatus()]).then(([data, status]) => {
   app.data = data;

@@ -35,7 +35,7 @@ Go on only if they agree.
 - "Tell me what this page is saying."
 - "What here surprises you? What is wrong?"
 - "Is that travel time right for a weekday at 9 am?" Write down their real time.
-- Ask them to mark each flat Yes, Maybe or No, and say what the score missed.
+- Ask them to open each flat below the map, mark it Yes, Maybe or No, and say what the score missed.
 
 **5. Finish (5 min).** They answer the last three questions.
 - "What would you do next with this?"

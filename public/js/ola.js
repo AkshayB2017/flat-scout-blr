@@ -46,13 +46,14 @@ async function fetchTimes() {
   done();
 }
 
-function timeText(x) {
-  if (x.err) return esc(x.err);
-  if (x.min == null) return `${OLA_CREDIT} found no route.`;
+const timeText = x => x.err ? esc(x.err) : x.min == null ? 'No route found' : x.min + ' min';
+
+function checkedText(x) {
+  if (x.err || x.min == null) return '';
   const d = new Date(x.at), h = d.getHours(), weekday = d.getDay() % 6;
   const peak = weekday && ((h >= 8 && h < 11) || (h >= 17 && h < 21));
   const clock = esc(d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }));
-  return `${OLA_CREDIT}: ${x.min} min, checked ${clock}.${peak ? '' : ' Not peak time, so expect longer at rush hour.'}`;
+  return `Ola checked at ${clock}${peak ? '' : ', outside rush hour'}.`;
 }
 
 // Fills in the travel times on the cards, unless a newer update has started.
@@ -62,7 +63,9 @@ export async function showTimes(run) {
   if (run !== app.run) return;
   for (const el of document.querySelectorAll('[data-trip]')) {
     const [f, p] = el.dataset.trip.split(',').map(Number), x = times.get(pair(st.flats[f], st.places[p]));
-    if (x && !x.wait) el.innerHTML = timeText(x);
+    if (!x || x.wait) continue;
+    el.innerHTML = timeText(x);
+    el.closest('.p').querySelector('[data-checked]').textContent = checkedText(x);
   }
 }
 
@@ -82,7 +85,7 @@ const distance = m => m == null ? '' : ', ' + (m < 1000 ? Math.round(m) + ' m' :
 
 function nearbyRow({ cat, list, error }) {
   const text = error ? esc(error) : list.length ? list.map(x => esc(x.name) + distance(x.m)).join('<br>') : 'None returned';
-  return `<div class="p"><b><span>${CATS[cat].label}</span><span>${NEAREST.includes(cat) ? 'Nearest' : 'Popular'}</span></b><small>${text}</small></div>`;
+  return `<div class="p"><div class="val"><b>${CATS[cat].label}</b><span>${NEAREST.includes(cat) ? 'Nearest' : 'Popular'}</span></div><small>${text}</small></div>`;
 }
 
 export function connectOla() {
@@ -94,6 +97,6 @@ export function connectOla() {
     b.disabled = true;
     b.textContent = 'Asking Ola Maps';
     const answers = await Promise.all(cats.map(c => nearby(flat, c)));
-    box.innerHTML = `<p class="h" style="margin:0"><b>Nearby, from ${OLA_CREDIT}</b><br>Not part of the score. Some entries are mislabelled, so check before relying on one.</p>` + answers.map(nearbyRow).join('');
+    box.innerHTML = `<p class="h" style="margin:0"><b>Nearby, from ${OLA_CREDIT}</b><br>Not part of the score. Some entries are mislabelled, so check before relying on one.</p>` + `<div class="items">${answers.map(nearbyRow).join('')}</div>`;
   });
 }

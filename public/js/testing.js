@@ -3,6 +3,7 @@
 import { $, esc } from './helpers.js';
 import { st, app, TEST, save, startOver, update } from './state.js';
 import { id } from './location.js';
+import { drawBar } from './results.js';
 
 const snapshot = () => ({
   weights: { ...st.weights },
@@ -29,7 +30,7 @@ const before = t => `<p class="h">Add 2 to 4 flats, choose what matters nearby, 
   <label for="twhy">Why that one?</label><input type="text" id="twhy" data-t="why" value="${esc(t.why || '')}">
   <p class="row"><button class="b" id="treveal">Show scores</button></p>`;
 
-const after = t => `<p class="h">Tester ${esc(t.code)} picked ${esc(t.gut)} before seeing scores. Read the results below, then finish here.</p>
+const after = t => `<p class="h">Tester ${esc(t.code)} picked ${esc(t.gut)} before seeing scores. Read the results below, open each flat to say if you would live there, then finish here.</p>
   <label for="tfinal">Which would you pick now?</label><select id="tfinal" data-t="final">${flatOptions(t.final)}</select>
   <label for="tsense">Does the top result make sense to you?</label><select id="tsense" data-t="sense">${options(['', 'Yes', 'Partly', 'No'], t.sense)}</select>
   <label for="tmiss">What would decide it for you that is not shown here?</label><input type="text" id="tmiss" data-t="missing" value="${esc(t.missing || '')}">
@@ -41,6 +42,7 @@ export function drawTest() {
   $('test').hidden = false;
   document.body.classList.toggle('blind', !t.first && st.flats.length > 0); // hides the scores
   $('test').innerHTML = '<h2>Test session</h2>' + (t.first ? after(t) : before(t)) + '<p class="err" id="terr" role="alert"></p>';
+  drawBar();
   allowReveal();
 }
 

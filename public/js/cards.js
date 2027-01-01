@@ -1,92 +1,73 @@
-// The results: the one-line verdict and a card for each flat.
+// The full details of each flat, closed until opened.
 import { $, esc, OLA_CREDIT } from './helpers.js';
 import { st, app, save } from './state.js';
 import { id } from './location.js';
+import { dot } from './flats.js';
+import { icon } from './icons.js';
+import { STRONG, WEAK, count, overLimit, placeName } from './compare.js';
 
-// Shows a message in place of results.
-export function showMessage(text) {
-  $('verdict').textContent = text;
-  $('why').textContent = '';
-  $('cards').innerHTML = '';
+const open = new Set(); // flats whose details are open, so a redraw keeps them open
+
+export function drawCards(results, points) {
+  $('cards').innerHTML = results.map(r => card(r, points(r, results))).join('');
 }
 
-// results: best first. Each has f (the flat), i (its number), score, parts, trips and fails.
-export function drawResults(results) {
-  const [best, second] = results;
-  $('verdict').textContent = verdict(best, second);
-  $('why').textContent = second ? compare(best, second) : '';
-  $('cards').innerHTML = results.map(card).join('');
+// Opens one flat's details and scrolls to them.
+export function openCard(i) {
+  const el = $('cards').querySelector(`[data-card="${i}"]`);
+  if (!el || document.body.classList.contains('blind')) return;
+  el.open = true;
+  el.scrollIntoView();
+  el.querySelector('summary').focus({ preventScroll: true });
 }
 
-function verdict(best, second) {
-  const name = best.f.name;
-  if (best.fails.length) return second ? `None of these meets everything you need. ${name} comes closest.` : `${name} misses something you need.`;
-  if (second && !second.fails.length && best.score - second.score < 5) return `${name} and ${second.f.name} are close to a tie.`;
-  return `${name} fits you best${second ? ' of these' : ''}.`;
-}
-
-// The biggest differences between the top two.
-function compare(best, second) {
-  const items = r => [...r.parts, ...r.trips], other = items(second);
-  const gaps = items(best).map((x, i) => ({ label: x.label, gap: x.score - other[i].score })).sort((a, b) => b.gap - a.gap);
-  const up = gaps[0], down = gaps[gaps.length - 1];
-  return (up.gap > 7 ? `Its biggest edge over ${second.f.name} is ${up.label}. ` : '')
-    + (down.gap < -7 ? `${second.f.name} does better on ${down.label}.` : '');
-}
-
-function card(r) {
-  return `<article class="c">
-    <div><h3>${r.i + 1}. ${esc(r.f.name)}</h3><span class="sc" title="Score out of 100">${r.score}</span></div>
-    ${r.fails.map(x => `<p class="fl">${esc(x)}</p>`).join('')}
-    ${r.thin ? thinNote(r) : ''}
-    ${r.trips.map(t => tripRow(r, t)).join('')}
-    ${r.parts.slice().sort((a, b) => b.weight - a.weight).map(partRow).join('')}
+function card(r, points) {
+  const needs = r.parts.slice().sort((a, b) => b.weight - a.weight);
+  return `<details class="c" data-card="${r.i}" data-id="${id(r.f)}" ${open.has(id(r.f)) ? 'open' : ''}>
+    <summary>${dot(r.i)}<h3>${esc(r.f.name)}</h3><span class="score" title="Score out of 100">${r.score}</span></summary>
+    ${points}
+    <div class="items">${r.trips.map(t => trip(r, t)).join('')}${needs.filter(p => p.score < STRONG).map(need).join('')}${needs.filter(p => p.score >= STRONG).map(need).join('')}</div>
     ${app.olaOn ? `<div class="olap"><button class="b2" data-ola="${r.i}">Show nearby places from Ola Maps</button></div>` : ''}
     ${opinion(r.f)}
-  </article>`;
+  </details>`;
 }
 
-function thinNote(r) {
-  return `<p class="warn">${r.ola
-    ? `OpenStreetMap has only ${r.mapped} places within 1 km, so parts marked Ola Maps use its places instead. Ola lists more, so this score may run high next to others.`
-    : `Only ${r.mapped} places are mapped within 1 km, so this score may be too low. Check in person.`}</p>`;
+const directions = (from, to, mode, text) => `<a class="b2" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lon}&destination=${to.lat},${to.lon}&travelmode=${mode}">${text}</a>`;
+
+function trip(r, t) {
+  const limit = overLimit(t) ? `, over your ${t.max} min limit` : t.border ? `, borderline for your ${t.max} min limit` : '';
+  return `<div class="p"><b>${icon(t.kind)} ${t.kind === 'work' ? 'Work' : 'Friend'}, ${esc(placeName(t.label))}</b>
+    <div class="val"><span>Rush hour (estimate)</span><span class="${overLimit(t) ? 'bad' : ''}">~${t.min} min</span></div>
+    ${app.olaOn ? `<div class="val"><span>Right now (${OLA_CREDIT})</span><span data-trip="${r.i},${t.i}">Checking</span></div>` : ''}
+    <small>${t.road.toFixed(1)} km ${t.estimated ? '(rough, routing was unavailable)' : 'by road'}${limit}.${t.metro ? ` Metro possible: ${esc(t.metro.board.name)} to ${esc(t.metro.alight.name)}.` : ''}</small>
+    ${app.olaOn ? '<small data-checked></small>' : ''}
+    <div class="links">${directions(r.f, t, 'driving', 'Live traffic')}${t.metro ? directions(r.f, t, 'transit', 'Transit route') : ''}</div></div>`;
 }
 
-// One line of a card: a title, a value, a score bar and details.
-const row = (title, value, score, details) => `<div class="p">
-  <b><span>${title}</span><span>${value}</span></b>
-  <div class="bar"><i class="${score < 40 ? 'lo' : ''}" style="width:${score}%"></i></div>${details}</div>`;
-
-const directions = (from, to, mode, text) => `<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lon}&destination=${to.lat},${to.lon}&travelmode=${mode}">${text}</a>`;
-
-function tripRow(r, t) {
-  const how = t.estimated ? '(rough, routing was unavailable)' : 'by road';
-  const border = t.border ? `Borderline for your ${t.max} min limit. ` : '';
-  const metro = t.metro ? `<br>Metro possible: ${esc(t.metro.board.name)} to ${esc(t.metro.alight.name)}. ${directions(r.f, t, 'transit', 'Transit route')}` : '';
-  const details = `<small>${t.road.toFixed(1)} km ${how}, peak-hour estimate. ${border}${directions(r.f, t, 'driving', 'Live traffic')}${metro}</small>`;
-  // ola.js fills this in once Ola answers.
-  const ola = app.olaOn ? `<small class="ola" data-trip="${r.i},${t.i}">Checking Ola Maps</small>` : '';
-  return row(esc(t.label), `~${t.min} min`, t.score, details + ola);
-}
-
-function partRow(p) {
-  const walk = x => Math.max(1, Math.round(x.min)) + ' min walk';
+// Strong needs start closed, so the ones to think about stand out.
+function need(p) {
+  const walk = x => Math.max(1, Math.round(x.min)) + ' min walk', strong = p.score >= STRONG;
   const places = p.top.length ? p.top.map(x => `${esc(x.name)}, ${walk(x)}`).join('<br>')
     : p.nearest ? `Nearest is about ${walk(p.nearest)}` : 'None mapped nearby';
-  const more = p.ola && p.within >= 45 ? '+' : ''; // Ola stops at 50, so there may be more
-  return row(p.label + (p.must ? ' (must)' : ''), `${p.within}${more} in ${Math.round(p.limit)} min`, p.score,
-    `<small>${places}${p.ola ? `<br>From ${OLA_CREDIT}` : ''}</small>`);
+  const title = `<b>${icon(p.key)} ${p.label}${p.must ? ' (must)' : ''}</b>`, total = `${count(p)} in ${Math.round(p.limit)} min`;
+  const list = `<small>${places}${p.ola ? `<br>From ${OLA_CREDIT}` : ''}</small>`;
+  return strong ? `<details class="p"><summary>${title}<span>${total}</span></summary>${list}</details>`
+    : `<div class="p"><div class="val">${title}<span class="${p.score < WEAK ? 'bad' : ''}">${total}</span></div>${list}</div>`;
 }
 
 function opinion(f) {
   const given = st.fb[id(f)] || {};
   const buttons = ['Yes', 'Maybe', 'No'].map(v => `<button class="b2" data-f="${id(f)}" data-v="${v}" aria-pressed="${given.v === v}">${v}</button>`).join('');
   return `<div class="fb"><p class="h">Would you live here?</p><div class="row">${buttons}</div>
-    <input type="text" style="margin-top:8px" data-n="${id(f)}" value="${esc(given.n || '')}" placeholder="What did the score miss?" aria-label="What did the score miss for ${esc(f.name)}"></div>`;
+    <input type="text" data-n="${id(f)}" value="${esc(given.n || '')}" placeholder="What did the score miss?" aria-label="What did the score miss for ${esc(f.name)}"></div>`;
 }
 
-// Saves the visitor's opinion of each flat.
 export function connectCards() {
+  // Remembers which flats are open. "toggle" does not bubble, so listen on the way down.
+  $('cards').addEventListener('toggle', e => {
+    const key = e.target.dataset.id;
+    if (key && e.target.isConnected) open[e.target.open ? 'add' : 'delete'](key);
+  }, true);
   $('cards').onclick = e => {
     const b = e.target.closest('[data-f]');
     if (!b) return;

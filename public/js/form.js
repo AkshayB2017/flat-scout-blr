@@ -1,7 +1,11 @@
 // The questionnaire: flats, places you go, how you travel, and what matters nearby.
 import { LEVELS, PRESETS, MAX_FLATS, MAX_PLACES, TRIP_LIMITS, DEFAULT_LIMIT } from './config.js';
 import { $, esc } from './helpers.js';
-import { st, app, update, forget } from './state.js';
+import { st, app, update, forget, restore } from './state.js';
+import { dot } from './flats.js';
+import { icon } from './icons.js';
+import { placeName } from './compare.js';
+import { offerUndo } from './toast.js';
 import { coords, inTrialArea, nearName } from './location.js';
 import { searchAddress } from './api.js';
 const { CATS, MODES } = window.Scoring;
@@ -26,16 +30,23 @@ function addPlace(p) {
   update();
 }
 
+// Such as "Must: eating out. Matters: metro, cafes."
+function needsText() {
+  const named = level => Object.entries(CATS).filter(([k]) => st.weights[k] === level).map(([, c]) => c.label.toLowerCase()).join(', ');
+  return [3, 2, 1].map(l => named(l) && `${LEVELS[l]}: ${named(l)}.`).filter(Boolean).join(' ') || 'Nothing chosen yet.';
+}
+
 // Redraws the form from the saved choices.
 export function drawForm() {
-  $('exnote').textContent = st.example ? `Showing an example. Remove these and add your own, up to ${MAX_FLATS}.` : `Up to ${MAX_FLATS} at a time.`;
+  $('exnote').textContent = st.example ? `These are examples. Remove them and add your own, up to ${MAX_FLATS}.` : `Up to ${MAX_FLATS} at a time.`;
   const remove = (i, name) => `<button class="x" data-i="${i}" aria-label="Remove ${esc(name)}">×</button>`;
-  $('flatl').innerHTML = st.flats.map((f, i) => `<li class="it"><span>${i + 1}. ${esc(f.name)}</span>${remove(i, f.name)}</li>`).join('');
+  $('flatl').innerHTML = st.flats.map((f, i) => `<li class="it">${dot(i)}<span class="name">${esc(f.name)}</span>${remove(i, f.name)}</li>`).join('');
   $('placel').innerHTML = st.places.map((p, i) => {
     const limits = TRIP_LIMITS.map(m => `<option value="${m}" ${m === p.max ? 'selected' : ''}>${m} min max</option>`).join('');
-    return `<li class="it"><span>${esc(p.label)}</span><select data-i="${i}" aria-label="Longest trip to ${esc(p.label)}">${limits}</select>${remove(i, p.label)}</li>`;
+    return `<li class="it">${icon(p.kind)}<span class="name">${esc(placeName(p.label))}</span><select data-i="${i}" aria-label="Longest trip to ${esc(p.label)}">${limits}</select>${remove(i, p.label)}</li>`;
   }).join('');
   $('presets').innerHTML = Object.keys(PRESETS).map(k => `<button class="b2" data-k="${k}" aria-pressed="${st.preset === k}">${k}</button>`).join('');
+  $('needs').textContent = needsText();
   $('weights').innerHTML = Object.entries(CATS).map(([k, c]) => {
     const levels = LEVELS.map((l, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${st.weights[k] === i}">${l}</button>`).join('');
     return `<div class="w"><span>${c.label}</span><div class="seg" role="group" aria-label="${c.label}">${levels}</div></div>`;
@@ -102,7 +113,11 @@ export function connectSearch() {
 export function connectForm() {
   const removeFrom = list => e => {
     const b = e.target.closest('.x');
-    if (b) { st[list].splice(b.dataset.i, 1); st.example = false; update(); }
+    if (!b) return;
+    const i = +b.dataset.i, wasExample = st.example, [gone] = st[list].splice(i, 1);
+    st.example = false;
+    update();
+    offerUndo(`${list === 'flats' ? gone.name : placeName(gone.label)} removed`, () => { st[list].splice(i, 0, gone); st.example = wasExample; update(); });
   };
   $('flatl').onclick = removeFrom('flats');
   $('placel').onclick = removeFrom('places');
@@ -132,5 +147,10 @@ export function connectForm() {
     // The buttons are redrawn, so put the keyboard focus back.
     update().then(() => document.querySelector(`#weights [data-k=${k}][data-v="${v}"]`)?.focus());
   };
-  $('reset').onclick = () => { forget(); update(); };
+  $('reset').onclick = () => {
+    const old = st;
+    forget();
+    update();
+    offerUndo('Everything cleared', () => { restore(old); update(); });
+  };
 }
